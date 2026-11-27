@@ -1,4 +1,4 @@
-# 💸 Rays Dompet
+# 💸 RaysDompet
 
 **Rays Dompet** adalah aplikasi manajemen keuangan pribadi berbasis web (*Progressive Web App*) yang terintegrasi penuh dengan **Gemini AI**, **Bot Telegram 24 Jam (Cloudflare Worker)**, dan **Google Drive** untuk pencatatan otomatis, analisis cerdas, hingga pengarsipan bukti transaksi.
 
@@ -12,11 +12,10 @@
 
 ## 📸 Tampilan Web
 
-> *(Ganti nama file gambar di bawah ini setelah mengunggah tangkapan layar ke folder `screenshots/`)*
 
-| Beranda & Dompet | Analitik & Perencanaan |
+| Dashboard | Catat Transaksi |
 | :---: | :---: |
-| <img src="screenshots/dashboard.png" width="320" alt="Dashboard Rays Dompet"> | <img src="screenshots/analitik.png" width="320" alt="Analitik Rays Dompet"> |
+| <img src="screenshots/dashboard.png" width="300" alt="Dashboard"> | <img src="screenshots/transaksi.png" width="300" alt="Transaksi"> |
 
 ---
 
