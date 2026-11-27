@@ -60,11 +60,10 @@ Jika Anda ingin menjalankan kode sumber web ini di komputer lokal Anda:
 
 ## 📸 Tampilan Web
 
-### Halaman Utama (Dashboard)
-![Dashboard Rays Dompet](screenshots/dashboard.png)
+| Dashboard | Catat Transaksi |
+| :---: | :---: |
+| <img src="screenshots/dashboard.png" width="300" alt="Dashboard"> | <img src="screenshots/transaksi.png" width="300" alt="Transaksi"> |
 
-### Catat Transaksi
-![Fitur Transaksi](screenshots/transaksi.png)
 
 ---
 
