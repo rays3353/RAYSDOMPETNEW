@@ -58,16 +58,6 @@ Jika Anda ingin menjalankan kode sumber web ini di komputer lokal Anda:
 
 ---
 
-## 📸 Tangkapan Layar (Screenshots)
-
-*(Anda dapat menambahkan gambar tampilan web Anda di sini)*
-
-| Halaman Utama | Tambah Transaksi |
-| :---: | :---: |
-| ![Dashboard](https://via.placeholder.com/300x200?text=Dashboard+Web+Rays+Dompet) | ![Transaksi](https://via.placeholder.com/300x200?text=Tambah+Transaksi) |
-
----
-
 ## 🤝 Kontribusi & Tester
 
 Kontribusi, saran fitur, maupun laporan *bug* sangat diterima! 
