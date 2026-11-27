@@ -114,3 +114,7 @@ O. ANIMASI, TEMA BUATAN SENDIRI, MODE LOKASI, TEMPLATE NAMA FILE
     Butuh izin lokasi dan alamat https. Lokasi hanya dicek saat aplikasi terbuka.
   - Template nama file: Bukti & Google Drive -> Template nama file bukti. Pasang worker.js terbaru agar foto dari Telegram
     (mode Server 24 Jam) memakai pola yang sama. Versi aplikasi: 2026.11.12-1.
+
+P. HALAMAN PENGATURAN BARU
+  Pengaturan kini bergaya Material Expressive: judul besar, kartu profil, kartu pembaruan, ubin "Utama", dan daftar berkelompok.
+  Semua menu lama tetap ada dan dikelompokkan otomatis. "Pembaruan" memeriksa versi terbaru di hosting. Versi: 2026.11.12-2.
