@@ -6,8 +6,7 @@
 
 ![Status](https://img.shields.io/badge/Status-Online-brightgreen?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20PWA%20%7C%20Telegram%20Bot-blue?style=flat-square)
-![AI](https://img.shields.io/badge/Powered%20by-Gemini%20AI-orange?style=flat-square)
-
+![AI](https://img.shields.io/badge/Powered%20by-Gemini%20%26%20Claude%20AI-orange?style=flat-square)
 ---
 
 ## 📸 Tampilan Web
