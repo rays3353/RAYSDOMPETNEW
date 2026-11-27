@@ -58,6 +58,16 @@ Jika Anda ingin menjalankan kode sumber web ini di komputer lokal Anda:
 
 ---
 
+## 📸 Tampilan Web
+
+### Halaman Utama (Dashboard)
+![Dashboard Rays Dompet](screenshots/dashboard.png)
+
+### Catat Transaksi
+![Fitur Transaksi](screenshots/transaksi.png)
+
+---
+
 ## 🤝 Kontribusi & Tester
 
 Kontribusi, saran fitur, maupun laporan *bug* sangat diterima! 
