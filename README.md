@@ -1,12 +1,12 @@
 # 💸 Rays Dompet
 
-**Rays Dompet** adalah aplikasi manajemen keuangan pribadi berbasis web (*Progressive Web App*) yang terintegrasi penuh dengan **Gemini AI**, **Bot Telegram 24 Jam (Cloudflare Worker)**, dan **Google Drive** untuk pencatatan otomatis, analisis cerdas, hingga pengarsipan bukti transaksi.
+**Rays Dompet** adalah aplikasi manajemen keuangan pribadi berbasis web (*Progressive Web App*) yang dikembangkan dengan kolaborasi **Claude AI** serta terintegrasi penuh dengan **Gemini AI**, **Bot Telegram 24 Jam (Cloudflare Worker)**, dan **Google Drive** untuk pencatatan otomatis, analisis cerdas, hingga pengarsipan bukti transaksi.
 
 🌐 **Akses Web App:** [raysdompet.vercel.app](https://raysdompet.vercel.app)
 
 ![Status](https://img.shields.io/badge/Status-Online-brightgreen?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20PWA%20%7C%20Telegram%20Bot-blue?style=flat-square)
-![AI](https://img.shields.io/badge/Powered%20by-Gemini%20AI-orange?style=flat-square)
+![AI](https://img.shields.io/badge/Powered%20by-Gemini%20%26%20Claude%20AI-orange?style=flat-square)
 
 ---
 
@@ -38,7 +38,7 @@
 * **Hutang, Piutang & Tagihan:** Catat hutang/piutang yang bisa dicicil, pengingat tagihan (mendukung tenor dan bayar sebagian), target tabungan bulanan, serta *wishlist* cicilan.
 * **Patungan & Buku Orang:** Hitung patungan rutin secara proporsional, kelola kontak lewat Buku Orang (terintegrasi pemilih kontak di Chrome Android), dan cocokkan transaksi langsung ke tagihan/hutang/piutang.
 * **Aturan Otomatis (*Jika-Maka*):** Buat aturan otomatis untuk penentuan kategori, pemindahan dana, hingga peringatan khusus.
-* **Konsultasi AI:** Fitur **"Bisakah saya beli ini?"** (Gemini ikut mempertimbangkan alasan pembelian dan kondisi keuangan), **Tanya Gemini**, serta perapian kategori otomatis dengan AI.
+* **Konsultasi AI:** Fitur **"Bisakah saya beli ini?"** (AI ikut mempertimbangkan alasan pembelian dan kondisi keuangan), **Tanya AI**, serta perapian kategori otomatis.
 
 ### 4. Analitik, Laporan & Gamifikasi
 * **Visualisasi Data:** Grafik donat dan grafik batang 6 bulan terakhir, skor kesehatan keuangan, *insight* pengeluaran, serta prediksi saldo ke depan.
@@ -49,7 +49,7 @@
 * **Perintah Lengkap:** Mendukung `/saldo`, `/batas`, `/pagi`, `/penutup`, `/bayar`, `/cocok`, `/periksa`, `/saran`, `/laporan`, `/insight`, `/cari`, `/hutang`, `/tagihan`, `/wishlist`, `/orang`, `/patungan`, dan `/tanggungan`, serta cek cepat pencocokan saldo (contoh: `saldo bca 2500000`).
 * **Tombol Interaktif 24 Jam:** Tombol aksi langsung di bawah pesan Telegram (**Kategori**, **Dompet**, **Hapus**, **Catat lagi**, **Tanggungan**, **Cocokkan**) yang tetap aktif diproses oleh Worker meskipun aplikasi web sedang tertutup.
 * **Personalisasi & Otomasi:** Pilihan gaya bahasa bot (**Santai**, **Formal**, atau **Lucu**), ringkasan pagi, penutup hari, pengingat tagihan/hutang, laporan otomatis, serta pengingat cocokkan saldo bulanan.
-* **Arsitektur Tangguh:** Worker mengelola antrean dengan **KV**, *Cron Job* setiap 30 menit, mekanisme *retry* & *fallback* model otomatis saat Gemini sibuk, serta fitur diagnosa lewat **Tes Server**.
+* **Arsitektur Tangguh:** Worker mengelola antrean dengan **KV**, *Cron Job* setiap 30 menit, mekanisme *retry* & *fallback* model otomatis saat AI sibuk, serta fitur diagnosa lewat **Tes Server**.
 
 ### 6. Arsip Bukti Foto ke Google Drive
 * **Unggah Otomatis:** Lampirkan foto saat mencatat transaksi, dari detail transaksi, atau langsung kirim foto ke bot Telegram.
@@ -63,7 +63,7 @@
 
 ### 8. Keamanan, Perawatan & PWA
 * **Privasi & Keamanan:** Kunci PIN aplikasi, mode privasi (samarkan nominal), dan notifikasi browser.
-* **Diagnostik & Backup:** Fitur **Periksa Semua** (mengecek penyimpanan lokal, koneksi Telegram, Worker, Gemini, dan integritas data), backup/restore format **JSON**, ekspor **CSV**, serta Pusat Bantuan dengan fitur pencarian.
+* **Diagnostik & Backup:** Fitur **Periksa Semua** (mengecek penyimpanan lokal, koneksi Telegram, Worker, integrasi AI, dan integritas data), backup/restore format **JSON**, ekspor **CSV**, serta Pusat Bantuan dengan fitur pencarian.
 * **Siap Offline:** Mendukung instalasi **PWA** (*Progressive Web App*) untuk akses offline dan paket konfigurasi hosting **Cloudflare Pages**.
 
 ---
@@ -85,6 +85,6 @@
 
 ## 🧪 Status Pengembangan & Pengujian
 
-* **Sudah Teruji & Berjalan:** Pencatatan transaksi, OCR bukti transfer & struk via Gemini, tombol interaktif bot Telegram 24 jam, rekomendasi dompet terbaik, ringkasan penutup hari, fitur *Periksa Semua*, pencocokan saldo, gaya tema utama, dan variasi gaya bahasa bot.
+* **Sudah Teruji & Berjalan:** Pencatatan transaksi, OCR bukti transfer & struk via AI, tombol interaktif bot Telegram 24 jam, rekomendasi dompet terbaik, ringkasan penutup hari, fitur *Periksa Semua*, pencocokan saldo, gaya tema utama, dan variasi gaya bahasa bot.
 * **Tahap Validasi Lanjutan:** Pengujian penuh *end-to-end* pada Mode Harian berbasis lokasi, integrasi Google Apps Script ke akun Drive produksi, pemilih kontak Chrome Android, serta pemuatan animasi GSAP/Motion dari CDN (dilengkapi *fallback* tampilan normal apabila CDN tidak terjangkau).
 * **Versi Aplikasi Mobile (APK):** Saat ini masih dalam tahap pengembangan dan membutuhkan *tester* sebelum rilis publik.
