@@ -16,7 +16,7 @@
 
 | Beranda & Dompet | Analitik & Perencanaan |
 | :---: | :---: |
-| <img src="screenshots/dashboard.png" width="320" alt="Dashboard Rays Dompet"> | <img src="screenshots/analitik.png" width="320" alt="Analitik Rays Dompet"> |
+| <img src="screenshots/dashboard.png" width="320" alt="Dashboard Rays Dompet"> | <img src="screenshots/transaksi.png" width="320" alt="Transaksi"> |
 
 ---
 
@@ -66,6 +66,13 @@
 * **Diagnostik & Backup:** Fitur **Periksa Semua** (mengecek penyimpanan lokal, koneksi Telegram, Worker, integrasi AI, dan integritas data), backup/restore format **JSON**, ekspor **CSV**, serta Pusat Bantuan dengan fitur pencarian.
 * **Siap Offline:** Mendukung instalasi **PWA** (*Progressive Web App*) untuk akses offline dan paket konfigurasi hosting **Cloudflare Pages**.
 
+
+---
+
+## application 
+
+untuk versi aplikasi sudah tersedia offline version tetapi untuk update kedepanya sering delay dikarena keterbatasan dan lain lain
+
 ---
 
 ## 📁 Struktur Berkas Proyek
@@ -83,8 +90,16 @@
 
 ---
 
-## 🧪 Status Pengembangan & Pengujian
+## Ikuti Rays
 
-* **Sudah Teruji & Berjalan:** Pencatatan transaksi, OCR bukti transfer & struk via AI, tombol interaktif bot Telegram 24 jam, rekomendasi dompet terbaik, ringkasan penutup hari, fitur *Periksa Semua*, pencocokan saldo, gaya tema utama, dan variasi gaya bahasa bot.
-* **Tahap Validasi Lanjutan:** Pengujian penuh *end-to-end* pada Mode Harian berbasis lokasi, integrasi Google Apps Script ke akun Drive produksi, pemilih kontak Chrome Android, serta pemuatan animasi GSAP/Motion dari CDN (dilengkapi *fallback* tampilan normal apabila CDN tidak terjangkau).
-* **Versi Aplikasi Mobile (APK):** Saat ini masih dalam tahap pengembangan dan membutuhkan *tester* sebelum rilis publik.
+- TikTok: https://www.tiktok.com/@rays_ft_elaina
+- Instagram: https://www.instagram.com/rayskunnn.project
+- YouTube: https://youtube.com/@rays_ft_elaina
+- Discord: https://discord.gg/mv5KRpsg7m
+- Dukung: https://sociabuzz.com/rayskunnn/tribe
+
+
+---
+
+## Lisensi
+Belum ditentukan. Pilih lisensi (misalnya MIT) sebelum rilis publik dan tambahkan berkas `LICENSE`.
