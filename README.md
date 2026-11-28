@@ -14,7 +14,7 @@
 
 > *(Ganti nama file gambar di bawah ini setelah mengunggah tangkapan layar ke folder `screenshots/`)*
 
-| Beranda & Dompet | Analitik & Perencanaan |
+| Beranda & Dompet | Transaksi |
 | :---: | :---: |
 | <img src="screenshots/dashboard.png" width="320" alt="Dashboard Rays Dompet"> | <img src="screenshots/transaksi.png" width="320" alt="Transaksi"> |
 
