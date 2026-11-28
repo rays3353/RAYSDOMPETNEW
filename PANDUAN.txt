@@ -1,0 +1,120 @@
+raysdompet x claude - PANDUAN PASANG SEBAGAI WEB / APLIKASI
+
+ISI PAKET (upload SEMUA berkas ini, dalam satu folder):
+  index.html, sw.js, manifest.json, _headers,
+  icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
+
+A. HOSTING GRATIS DI CLOUDFLARE PAGES (tanpa build)
+  1. dash.cloudflare.com -> Workers & Pages -> Create -> Pages -> Upload assets.
+  2. Beri nama proyek (mis. raysdompet), lalu seret SEMUA berkas paket ini. Deploy.
+  3. Alamatnya: https://raysdompet.pages.dev (contoh). Buka di Chrome HP.
+  4. Untuk update: Pages -> proyek -> Create deployment -> upload ulang berkas.
+
+B. PASANG SEPERTI APLIKASI (PWA, tanpa APK)
+  Chrome Android -> menu titik tiga -> "Instal aplikasi" / "Tambahkan ke layar utama".
+
+C. JADI APK (opsional)
+  1. Buka pwabuilder.com, tempel alamat https hosting Anda, tekan Start.
+  2. Package for stores -> Android -> Generate. Unduh paketnya.
+  3. Pasang berkas .apk di HP (izinkan "instal dari sumber tidak dikenal").
+  4. SIMPAN berkas kunci (signing key) dari PWABuilder; dibutuhkan untuk update.
+  5. Letakkan assetlinks.json dari paket ke folder .well-known/ di hosting
+     supaya bilah alamat browser tidak muncul di dalam aplikasi.
+
+D. PINDAHKAN DATA (WAJIB, data tidak ikut pindah otomatis)
+  Data tersimpan per alamat. Di versi LAMA: Pengaturan -> Backup data (JSON).
+  Di versi BARU (alamat https): Pengaturan -> Pulihkan backup.
+  Setelah itu isi ulang API key Gemini (tidak ikut backup) dan cek Integrasi Telegram
+  serta Bot Server 24 Jam (URL Worker, APP_KEY, WEBHOOK_SECRET) lalu tekan Hubungkan ulang.
+
+E. CATATAN
+  - Scan struk di aplikasi, notifikasi, dan pasang aplikasi hanya berfungsi lewat https.
+  - Worker Cloudflare Anda tidak perlu diubah (CORS sudah mengizinkan semua alamat).
+
+F. BOT TELEGRAM DIAM / OCR TIDAK JALAN (cek berurutan)
+  1. Tes tanpa aplikasi: buka di browser
+     https://api.telegram.org/bot<TOKEN_BOT>/getWebhookInfo
+     - url kosong        -> webhook belum dipasang. Buka aplikasi -> Bot Server 24 Jam -> Hubungkan.
+     - last_error_message "403" -> WEBHOOK_SECRET di Worker beda dengan di aplikasi.
+       Samakan nilainya di Worker (Settings -> Variables), lalu Hubungkan ulang.
+     - last_error_message "500" / "exception" -> ada error di Worker (lihat Worker -> Logs).
+     - pending_update_count terus naik -> Telegram tidak bisa mengantar ke Worker.
+  2. Di aplikasi: Pengaturan -> Bot Server 24 Jam -> Tes server. Baca baris yang bertanda merah:
+     - Versi Worker lama  -> tempel worker.js terbaru (paket ini) lalu Deploy.
+     - Variabel di Worker -> isi variabel yang disebut (mis. GEMINI_KEY, CHAT_ID).
+     - Aktivitas terakhir -> menunjukkan pesan terakhir yang sampai ke Worker dan hasilnya.
+  3. CHAT_ID salah: kirim pesan apa saja ke bot. Worker terbaru membalas Chat ID Anda yang benar.
+  4. Kirim struk sebagai FOTO biasa (bukan sebagai file/dokumen).
+  5. Setelah mengganti worker.js, variabel dan KV lama tidak perlu diisi ulang.
+
+G. PESAN "HIGH DEMAND / SPIKES IN DEMAND" DARI GEMINI
+  Itu error 503 dari Google: modelnya sedang penuh, bukan kesalahan pengaturan Anda.
+  worker.js terbaru otomatis: coba lagi, pindah ke model cadangan, dan kalau semua penuh
+  foto disimpan lalu dicoba ulang lewat Cron (paling lama sekitar 30 menit).
+  Pastikan Trigger Cron di Worker aktif: 0,30 * * * *
+  Anda juga bisa kirim ulang fotonya beberapa menit kemudian.
+
+H. TOMBOL DI BAWAH PESAN BOT (Kategori / Dompet / Hapus)
+  Dengan worker.js terbaru, tombol dibalas langsung oleh Worker walau aplikasi tertutup:
+  menu kategori/dompet tampil, hapus meminta konfirmasi, lalu perubahan diterapkan ke catatan
+  saat aplikasi dibuka. Agar daftar dompet dan kategori tersedia di Worker, buka aplikasi sekali
+  setelah update (Pengaturan -> Bot Server 24 Jam -> Sinkron sekarang).
+
+I. GAYA BAHASA BOT TIDAK BERUBAH
+  1. Pasang worker.js terbaru (Edit code -> Deploy). Tanpa itu, balasan dari Server 24 Jam
+     (mis. "Diterima...", tombol Kategori/Dompet/Hapus) tetap memakai gaya lama.
+  2. Di aplikasi: Pengaturan -> Gaya Bahasa Bot, pilih gaya. Pilihan otomatis disinkronkan ke Worker.
+     Kalau ragu, buka Bot Server 24 Jam -> Sinkron sekarang.
+  3. Tekan "Kirim contoh ke Telegram" untuk melihat hasilnya langsung.
+  Catatan: kalimat yang Anda ketik sendiri (catatan transaksi, nama orang) tidak diubah.
+
+J. PENUTUP HARI, COCOKKAN SALDO, DAN TOMBOL BARU
+  1. Pasang worker.js terbaru (Edit code -> Deploy). Worker ini menangani tombol Catat lagi,
+     Tanggungan, dan Cocokkan, serta mengirim penutup hari dan pengingat cocokkan saldo.
+  2. Pastikan Cron Trigger aktif: 0,30 * * * *   (pesan terkirim dengan ketelitian 30 menit).
+  3. Di aplikasi: Pengaturan -> Notifikasi & Pengingat, nyalakan Penutup hari dan Pengingat
+     cocokkan saldo, lalu Simpan. Buka aplikasi sekali agar data tersinkron ke Worker.
+  4. Penutup hari memakai data sinkron terakhir. Bila aplikasi belum dibuka hari itu, bot hanya
+     mengirim pengingat untuk membuka aplikasi.
+  5. Periksa Semua (Pengaturan) menunjukkan penyebab bila ada yang tidak berfungsi.
+
+K. TEMA & TAMPILAN
+  Pengaturan -> Tema & Tampilan: pilih Material You, Dari Foto, Aesthetic, Modern, atau Liquid Glass,
+  atur warna aksen, dan pilih mode (ikuti sistem, terang, gelap). Versi harus 2026.11.10-1.
+
+L. MODE HARIAN (JADWAL TEMA, PROFIL, DOMPET TERKUNCI)
+  Pengaturan -> Mode Harian: aktifkan jadwal, tekan "Isi contoh" atau "+ Tambah mode", atur jam,
+  tema, profil, nada bot, samarkan nominal, dan dompet yang dikunci. Versi harus 2026.11.10-2.
+  Pergantian mode terjadi saat aplikasi dibuka atau sedang terbuka (tidak berjalan di latar belakang).
+
+M. BUKTI FOTO KE GOOGLE DRIVE
+  1. Buka script.google.com, buat proyek baru, tempel isi drive-upload.gs (atau tombol "Salin kode skrip" di aplikasi).
+  2. Ganti KUNCI dengan kata sandi buatan Anda. Jalankan fungsi izin sekali dan setujui akses Drive.
+  3. Deploy -> New deployment -> Web app -> Execute as: Me, Who has access: Anyone. Salin URL /exec.
+  4. Aplikasi: Pengaturan -> Bukti & Google Drive: isi URL, kunci, folder induk, lalu Simpan dan Tes koneksi.
+  5. Pasang worker.js terbaru agar foto yang dikirim ke bot juga tersimpan walau aplikasi tertutup.
+  Telegram: foto + keterangan "beli headphone 250rb" = catat dan simpan bukti; foto tanpa keterangan = OCR + simpan;
+  foto + "bukti kopi susu" = tambah bukti ke transaksi yang cocok. Kunci Drive disimpan di KV Worker Anda sendiri.
+  Versi aplikasi harus 2026.11.11-1.
+
+N. STRUKTUR FOLDER BUKTI (Transaksi_Raysdompet)
+  Folder utama berisi 4 subfolder: E-Wallet (pengeluaran dari GoPay, OVO, DANA, SeaBank, BCA, dan lainnya),
+  Pendapatan (gaji, bonus), Struk (struk Indomaret, Alfamart, dan lainnya), Tunai (foto pembelian tunai).
+  - Aplikasi: Pengaturan -> Bukti & Google Drive. Tempel link folder yang sudah ada di kolom
+    "Atau pakai folder yang sudah ada" bila ingin memakainya sebagai folder utama.
+  - Tempel ulang drive-upload.gs terbaru ke Apps Script lalu Deploy versi baru (New deployment), karena skrip
+    harus tahu ID folder dan membuat subfolder. Tes koneksi akan membuat keempat subfolder.
+  - Pasang worker.js terbaru. Versi aplikasi harus 2026.11.11-2.
+
+O. ANIMASI, TEMA BUATAN SENDIRI, MODE LOKASI, TEMPLATE NAMA FILE
+  - Animasi memakai GSAP + ScrollTrigger (cdnjs) dan Motion (jsDelivr). Bila CDN tidak terjangkau, aplikasi tetap
+    tampil normal tanpa animasi. Matikan di Pengaturan -> Tema & Tampilan.
+  - Tema buatan sendiri: Tema & Tampilan -> pilih "Buatan Sendiri" -> Edit tema.
+  - Mode lokasi: Mode Harian -> Tempat -> Simpan lokasi saya sekarang, lalu atur syarat lokasi di tiap mode.
+    Butuh izin lokasi dan alamat https. Lokasi hanya dicek saat aplikasi terbuka.
+  - Template nama file: Bukti & Google Drive -> Template nama file bukti. Pasang worker.js terbaru agar foto dari Telegram
+    (mode Server 24 Jam) memakai pola yang sama. Versi aplikasi: 2026.11.12-1.
+
+P. HALAMAN PENGATURAN BARU
+  Pengaturan kini bergaya Material Expressive: judul besar, kartu profil, kartu pembaruan, ubin "Utama", dan daftar berkelompok.
+  Semua menu lama tetap ada dan dikelompokkan otomatis. "Pembaruan" memeriksa versi terbaru di hosting. Versi: 2026.11.12-2.
