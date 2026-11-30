@@ -2,7 +2,7 @@
 
 **Rays Dompet** adalah aplikasi manajemen keuangan pribadi berbasis web (*Progressive Web App*) yang dikembangkan dengan kolaborasi **Claude AI** serta terintegrasi penuh dengan **Gemini AI**, **Bot Telegram 24 Jam (Cloudflare Worker)**, dan **Google Drive** untuk pencatatan otomatis, analisis cerdas, hingga pengarsipan bukti transaksi.
 
-🌐 **Akses Web App:** [raysdompet.vercel.app](https://raysdompet.vercel.app)
+🌐 **Akses Web App:** [raysproject-nu.vercel.app](https://raysproject-nu.vercel.app/)
 
 ![Status](https://img.shields.io/badge/Status-Online-brightgreen?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20PWA%20%7C%20Telegram%20Bot-blue?style=flat-square)
