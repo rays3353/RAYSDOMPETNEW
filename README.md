@@ -3,11 +3,12 @@
 Aplikasi catatan keuangan pribadi yang berjalan di browser. Tanpa akun, data tersimpan di perangkat Anda.
 Dibuat oleh **Rays** dengan bantuan Claude.
 
-Versi 1.6.9 · Situs: https://raysdompet.vercel.app/
+Versi 1.7.0 · Situs: https://raysdompet.vercel.app/
 
 ## Fitur singkat
 - Dompet (tunai, e-wallet, bank), transaksi, anggaran, hutang dan piutang, tagihan dan cicilan, target tabungan, wishlist.
 - Catat lewat **Telegram** (teks, foto, tombol), scan struk dan bukti transfer dengan **Gemini**.
+- **Keranjang belanja**: centang barang, saldo langsung terpotong.
 - Bukti foto otomatis ke **Google Drive** dengan folder dan nama file yang rapi.
 - Tema (Material You, Aesthetic, Modern, Liquid Glass, buatan sendiri), mode harian, dan animasi.
 - PWA: bisa dipasang di layar utama dan dipakai offline.

@@ -296,6 +296,15 @@ html[data-style=aesthetic] :is(.sli,.stt,.stc){box-shadow:0 8px 22px color-mix(i
 html[data-style=glass] :is(.sli,.stt,.stp,.stu,.stc){background:var(--glass)!important;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--glass-b);box-shadow:0 8px 32px rgba(20,30,70,.12),inset 0 1px 0 rgba(255,255,255,.5);color:var(--on)}
 html[data-style=glass] .stb::after{background:linear-gradient(180deg,transparent,var(--glass-s))}
 body[data-view=set] .fab{display:none}
+
+/* ===== Keranjang belanja ===== */
+.cqa{display:flex;gap:8px;align-items:center}.cqa input{flex:1;min-width:0}
+.ci{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:22px;background:var(--s1);margin:0 0 6px}
+.ci .cbx{width:36px;height:36px;border-radius:50%;border:2px solid var(--p);display:grid;place-items:center;flex:none;background:transparent;color:var(--on-p)}
+.ci .cbx.on{background:var(--p)}
+.ci .m{flex:1;min-width:0;cursor:pointer}.ci .m b{display:block;font-size:16px}.ci .m small{display:block;color:var(--var);font-size:12.5px;line-height:1.35}
+.ci .cp{font-size:15px;white-space:nowrap}
+.ci.done .m b{text-decoration:line-through;opacity:.55}.ci.done{opacity:.8}
 </style>
 </head>
 <body>
@@ -461,7 +470,7 @@ const Store={
       {id:'w2',name:'Bank BCA',icon:'account_balance',bal0:2500000},
       {id:'w3',name:'GoPay',icon:'smartphone',bal0:150000}],
       tx:[],cfg:{token:'',chat:'',tgOn:true,wa:'',hue:265,dark:null}};
-    const d=this.d;d.budgets=d.budgets||{};d.goals=d.goals||[];d.rec=d.rec||[];d.cfg.tgOff=d.cfg.tgOff||0;d.debts=d.debts||[];d.bills=d.bills||[];d.wish=d.wish||[];d.cats=d.cats||[];d.rules=d.rules||[];d.proofInbox=d.proofInbox||[];d.people=d.people||[];d.deps=d.deps||[];d.split=d.split||{partner:'',pct:50,items:[],gen:{}};d.billsDone=d.billsDone||[];d.cfg.remSent=d.cfg.remSent||{};
+    const d=this.d;d.budgets=d.budgets||{};d.goals=d.goals||[];d.rec=d.rec||[];d.cfg.tgOff=d.cfg.tgOff||0;d.debts=d.debts||[];d.bills=d.bills||[];d.wish=d.wish||[];d.cats=d.cats||[];d.rules=d.rules||[];d.proofInbox=d.proofInbox||[];d.cart=d.cart||[];d.people=d.people||[];d.deps=d.deps||[];d.split=d.split||{partner:'',pct:50,items:[],gen:{}};d.billsDone=d.billsDone||[];d.cfg.remSent=d.cfg.remSent||{};
     return this;
   },
   save(){try{localStorage.setItem(this.K,JSON.stringify(this.d))}catch(e){UI.toast('Gagal menyimpan: penyimpanan penuh')}},
@@ -2533,7 +2542,7 @@ document.addEventListener('change',async e=>{
   catch(x){UI.toast('Foto tidak bisa dibaca. Coba foto lain.')}
   e.target.value='';
 });
-const APP_VERSION='1.6.9';
+const APP_VERSION='1.7.0';
 Object.assign(XA,{
   'wish-cek'(el){
     const w=Store.d.wish.find(x=>x.id===el.dataset.id);if(!w)return;UI.sheet('afford');
@@ -3866,7 +3875,7 @@ const Upd={
 const SETMAP={
   tiles:['sheet:themes','sheet:sched','sheet:prefs','act:set','sheet:drive','sheet:pin'],
   groups:[
-    ['Dompet & Keuangan',['sheet:debt','sheet:bill','sheet:goal','sheet:wish','sheet:cat','sheet:fee','sheet:fund','sheet:best','sheet:recon','sheet:match','sheet:people','sheet:split','sheet:deps','sheet:kurs','sheet:homeview','sheet:multi']],
+    ['Dompet & Keuangan',['sheet:cart','sheet:debt','sheet:bill','sheet:goal','sheet:wish','sheet:cat','sheet:fee','sheet:fund','sheet:best','sheet:recon','sheet:match','sheet:people','sheet:split','sheet:deps','sheet:kurs','sheet:homeview','sheet:multi']],
     ['Otomatis & AI',['sheet:rules','sheet:ai','sheet:afford','sheet:tidy','sheet:tone','sheet:score','sheet:game','sheet:wrap','sheet:card']],
     ['Server & Integrasi',['sheet:srv','sheet:sync','sheet:customtheme']],
     ['Data & Keamanan',['act:bjson','act:bimp','act:bcsv','sheet:health']],
@@ -3883,7 +3892,7 @@ const SETMAP={
     R[k]={t:(el.querySelector('b')||{}).textContent||'',s:(el.querySelector('small')||{}).textContent||'',i:ic?ic.textContent:'apps',attr:el.dataset.sheet?`data-sheet="${el.dataset.sheet}"`:`data-act="${el.dataset.act}"`};
   });
   const c=Store.cfg,cur=Sched.current(),T=Themes.LIST[c.themeStyle||'material'],used=new Set(['sheet:profile']);
-  R['sheet:about']={t:'Tentang',s:'Versi, tautan, dan proyek',i:'info',attr:'data-sheet="about"'};R['sheet:sync']={t:'Sinkron Perangkat',s:Sync.ok()?'Aktif · '+Sync.plat():'Hubungkan web dan APK',i:'sync',attr:'data-sheet="sync"'};
+  R['sheet:about']={t:'Tentang',s:'Versi, tautan, dan proyek',i:'info',attr:'data-sheet="about"'};R['sheet:cart']={t:'Keranjang Belanja',s:Cart.sub(),i:'shopping_cart',attr:'data-sheet="cart"'};R['sheet:sync']={t:'Sinkron Perangkat',s:Sync.ok()?'Aktif · '+Sync.plat():'Hubungkan web dan APK',i:'sync',attr:'data-sheet="sync"'};
   const av=c.avatarImg?`<img src="${c.avatarImg}" alt="">`:esc(c.avatar||'🙂');
   const banner=c.avatarImg?`background-image:linear-gradient(135deg,color-mix(in srgb,var(--p) 55%,transparent),transparent),url(${c.avatarImg})`:'';
   const prof=`<div class="stp"><div class="stb" style="${banner}"></div><span class="stav"><span class="i">${av}</span></span><button class="stk rip" data-sheet="profile">Kelola profil <span class="ms">arrow_forward</span></button><div class="stn"><b>${esc(c.name||'Pengguna')}</b><small>${esc((cur?'Mode '+cur.name+' · ':'')+T.n)}</small></div></div>`;
@@ -4080,6 +4089,125 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
 setTimeout(()=>Sync.run('auto'),4500);setInterval(()=>{if(!document.hidden)Sync.run('auto')},3e5);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>Sync.run('auto'),1500)});
 HELP_ITEMS.push(['Menyambungkan web dan APK (sinkron)','Buka Pengaturan, Sinkron Perangkat. Di perangkat utama, isi URL dan APP_KEY Worker lalu Aktifkan. Salin kode hubung, lalu tempel di perangkat lain dan sambungkan. Data dienkripsi sebelum dikirim.','sync','Buka Sinkron Perangkat']);
+/* ========== Keranjang belanja: centang, saldo langsung terpotong ========== */
+const Cart={
+  eid:'',draft:'',
+  L(){return Store.d.cart},
+  num(s){
+    const m=String(s||'').toLowerCase().match(/(\d[\d.,]*)\s*(rb|ribu|k|jt|juta)?/);if(!m)return 0;
+    const raw=m[1],suf=m[2];let n;
+    if(!suf&&/^\d{1,3}([.,]\d{3})+$/.test(raw))n=+raw.replace(/\D/g,'');
+    else{n=parseFloat(raw.replace(',','.'));if(suf)n*=/jt|juta/.test(suf)?1e6:1e3}
+    return Math.round(n)||0;
+  },
+  wid(it){const id=(it&&it.wallet)||Store.cfg.cartWallet;return Store.wallet(id)?id:(Store.wallets[0]||{}).id},
+  amt(it){return Math.round((+it.price||0)*(+it.qty||1))},
+  hist(name){
+    const n=String(name||'').toLowerCase().trim();if(!n)return null;
+    return Store.sorted().find(t=>t.type==='expense'&&!t.adj&&t.note&&t.note.toLowerCase().replace(/\s*×\s*\d+$/,'').includes(n))||null;
+  },
+  guessCat(name){
+    const h=this.hist(name);if(h&&h.cat)return h.cat;
+    const n=String(name).toLowerCase(),M=[[/susu|beras|telur|ayam|ikan|sayur|buah|roti|mie|minyak|gula|kopi|teh|snack|air|makan/,'Makanan'],[/obat|vitamin|masker|plester/,'Kesehatan'],[/bensin|parkir|tol|ojek/,'Transportasi'],[/buku|pulpen|kertas/,'Pendidikan']];
+    for(const[r,c]of M)if(r.test(n))return c;return'Belanja';
+  },
+  parse(text){
+    let s=String(text||'').trim(),qty=1,price=0,m=s.match(/^(\d{1,3})\s*x\s+(.+)$/i);
+    if(m){qty=+m[1];s=m[2]}
+    m=s.match(/^(.*?)\s*(\d[\d.,]*\s*(?:rb|ribu|k|jt|juta)?)\s*$/i);
+    if(m&&m[1]){const v=this.num(m[2]);if(v>=100){price=v;s=m[1]}}
+    s=s.trim();return{name:s.charAt(0).toUpperCase()+s.slice(1),price,qty};
+  },
+  add(text){
+    const p=this.parse(text);if(!p.name){UI.toast('Tulis nama barang');return null}
+    const h=this.hist(p.name);let est=false;
+    if(!p.price&&h){p.price=Math.round(h.amount/(+((h.note.match(/×\s*(\d+)$/)||[0,1])[1])||1));est=true}
+    const it={id:uid(),name:p.name,price:p.price,qty:p.qty,cat:this.guessCat(p.name),wallet:'',note:'',done:false,est,at:todayISO()};
+    Store.d.cart.push(it);return it;
+  },
+  note(it){return it.name+((+it.qty>1)?' ×'+it.qty:'')},
+  buy(it,quiet){
+    const a=this.amt(it);if(a<=0)return false;
+    const wid=this.wid(it),w=Store.wallet(wid);if(!w)return false;
+    if(!quiet){const bal=Store.balance(wid);if(bal<a&&!confirm(`Saldo ${w.name} ${rp(bal)} tidak cukup untuk ${rp(a)}. Tetap dicatat?`))return false}
+    const tx=addTx({type:'expense',amount:a,wallet:wid,cat:it.cat||'Belanja',note:this.note(it),cart:it.id},true);
+    it.done=true;it.tx=tx.id;it.paid=a;it.est=false;it.doneAt=todayISO();return true;
+  },
+  unbuy(it){const i=Store.d.tx.findIndex(t=>t.id===it.tx);if(i>=0)Store.d.tx.splice(i,1);it.done=false;it.tx=null;delete it.paid},
+  syncTx(it){const t=Store.d.tx.find(x=>x.id===it.tx);if(!t)return;t.amount=this.amt(it);t.cat=it.cat||'Belanja';t.wallet=this.wid(it);t.note=this.note(it);it.paid=t.amount},
+  stats(){const L=this.L(),open=L.filter(i=>!i.done),done=L.filter(i=>i.done);return{open,done,est:open.reduce((s,i)=>s+this.amt(i),0),paid:done.reduce((s,i)=>s+(i.paid||this.amt(i)),0)}},
+  sub(){const s=this.stats();return s.open.length?`${s.open.length} belum dibeli · perkiraan ${rp(s.est)}`:'Centang barang, saldo langsung terpotong'}
+};
+Object.assign(Sheets,{
+  cart(){
+    const S=Cart.stats(),cw=Cart.wid(null),w=Store.wallet(cw);
+    const meta=it=>{const wl=Store.wallet(Cart.wid(it));return `${it.price?rp(it.price)+(+it.qty>1?' × '+it.qty+' = '+rp(Cart.amt(it)):''):'harga belum diisi'}${it.est&&!it.done?' (perkiraan)':''} · ${esc(wl?wl.name:'-')} · ${esc(it.cat||'Belanja')}${it.note?' · '+esc(it.note):''}`};
+    const row=it=>`<div class="ci ${it.done?'done':''}"><button class="cbx ${it.done?'on':''}" data-a="cart-toggle" data-id="${it.id}" aria-label="${it.done?'Batalkan':'Centang'}"><span class="ms">${it.done?'check':''}</span></button><div class="m" data-a="cart-edit" data-id="${it.id}"><b>${esc(it.name)}</b><small>${meta(it)}</small></div><b class="cp">${it.price?rp(it.done?(it.paid||Cart.amt(it)):Cart.amt(it)):'-'}</b></div>`;
+    return{t:'Keranjang Belanja',h:`<p class="hint">Ketuk lingkaran untuk mencentang: transaksi pengeluaran langsung dicatat dan saldo terpotong. Hapus centang untuk membatalkan.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip on">Perkiraan ${rp(S.est)}</span><span class="chip">Sudah dibeli ${rp(S.paid)}</span></div>
+      <div class="fld"><label>Bayar dari</label><select name="cart_w">${Store.wallets.map(x=>`<option value="${x.id}" ${x.id===cw?'selected':''}>${esc(x.name)} · ${rp(Store.balance(x.id))}</option>`).join('')}</select></div>
+      <div class="cqa"><div class="fld" style="flex:1;margin:0;min-width:0"><input name="cart_q" placeholder="Contoh: susu 25rb, 2x telur 28rb" value="${esc(Cart.draft)}" autocomplete="off" enterkeyhint="done"></div><button class="btn f rip" data-a="cart-add">Tambah</button></div>
+      <b>Belum dibeli (${S.open.length})</b>
+      ${S.open.map(row).join('')||E('shopping_cart','Keranjang kosong. Tambahkan barang di atas.')}
+      ${S.done.length?`<b>Sudah dibeli (${S.done.length})</b>${S.done.map(row).join('')}`:''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${S.open.length?'<button class="btn o rip" data-a="cart-all">Centang semua</button>':''}${S.done.length?'<button class="btn o rip" data-a="cart-clear">Bersihkan yang sudah dibeli</button>':''}</div>
+      <p class="hint">Harga kosong akan diisi dari pembelian terakhir barang yang sama bila ada. Ketuk nama barang untuk mengubah harga, jumlah, kategori, atau dompetnya. Saldo ${w?esc(w.name)+' saat ini '+rp(Store.balance(w.id)):''}.</p>`};
+  },
+  'cart-edit'(){
+    const it=Cart.L().find(x=>x.id===Cart.eid);if(!it)return{t:'Barang',h:E('error','Barang tidak ditemukan')};
+    const opt=(v,t,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(t)}</option>`;
+    return{t:'Ubah barang',h:`${inp('Nama barang','ce_name',`maxlength="60" value="${esc(it.name)}"`)}
+      <div class="row2">${inp('Harga satuan (Rp)','ce_price',`inputmode="numeric" value="${it.price||''}" placeholder="25000 atau 25rb"`)}${inp('Jumlah','ce_qty',`inputmode="numeric" value="${it.qty||1}"`)}</div>
+      <div class="fld"><label>Kategori</label><select name="ce_cat">${CATS.expense.map(c=>opt(c[0],c[0],(it.cat||'Belanja')===c[0])).join('')}</select></div>
+      <div class="fld"><label>Dompet</label><select name="ce_w">${opt('','Ikuti dompet keranjang',!it.wallet)}${Store.wallets.map(w=>opt(w.id,w.name+' · '+rp(Store.balance(w.id)),it.wallet===w.id)).join('')}</select></div>
+      ${inp('Toko atau catatan (opsional)','ce_note',`maxlength="40" value="${esc(it.note||'')}"`)}
+      ${it.done?'<p class="hint">Barang ini sudah dibeli. Perubahan harga, kategori, atau dompet ikut memperbarui transaksinya.</p>':''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn f rip" data-a="cart-save">Simpan</button><button class="btn d rip" data-a="cart-del">Hapus barang</button><button class="btn t rip" data-a="cart-back">Batal</button></div>`};
+  }
+});
+Object.assign(XA,{
+  'cart-add'(){const it=Cart.add(fv('cart_q'));if(!it)return;Cart.draft='';Store.save();UI.render();if(!it.price)UI.toast('Harga belum diisi. Ketuk barangnya untuk mengisi.')},
+  'cart-toggle'(el){
+    const it=Cart.L().find(x=>x.id===el.dataset.id);if(!it)return;
+    if(it.done){Cart.unbuy(it);Store.save();UI.render();UI.toast('Dibatalkan, saldo dikembalikan');return}
+    if(Cart.amt(it)<=0){UI.toast('Isi harga dulu');Cart.eid=it.id;UI.sheet('cart-edit');return}
+    if(Cart.buy(it)){Store.save();UI.render();const w=Store.wallet(it.tx&&Cart.wid(it));UI.toast(`${it.name} dibeli: ${rp(it.paid)} dari ${w?w.name:'dompet'}`)}
+  },
+  'cart-edit'(el){Cart.eid=el.dataset.id;UI.sheet('cart-edit')},
+  'cart-back'(){UI.sheet('cart')},
+  'cart-save'(){
+    const it=Cart.L().find(x=>x.id===Cart.eid);if(!it)return UI.sheet('cart');
+    const name=fv('ce_name').trim();if(!name)return UI.toast('Isi nama barang');
+    it.name=name;it.price=Cart.num(fv('ce_price'));it.qty=Math.max(1,Math.min(999,parseInt(fv('ce_qty'))||1));it.cat=fv('ce_cat')||'Belanja';it.wallet=fv('ce_w')||'';it.note=fv('ce_note').trim();it.est=false;
+    if(it.done)Cart.syncTx(it);
+    Store.save();UI.sheet('cart');UI.render();
+  },
+  'cart-del'(){
+    const it=Cart.L().find(x=>x.id===Cart.eid);if(!it)return;
+    if(!confirm(it.done?'Hapus dari daftar? Transaksi pembeliannya tetap tercatat.':'Hapus barang ini dari keranjang?'))return;
+    Store.d.cart=Store.d.cart.filter(x=>x.id!==it.id);Store.save();UI.sheet('cart');UI.render();
+  },
+  'cart-all'(){
+    const S=Cart.stats(),ok=S.open.filter(i=>Cart.amt(i)>0),skip=S.open.length-ok.length;
+    if(!ok.length)return UI.toast('Belum ada barang yang berharga');
+    const per={};ok.forEach(i=>{const w=Cart.wid(i);per[w]=(per[w]||0)+Cart.amt(i)});
+    const low=Object.keys(per).filter(w=>Store.balance(w)<per[w]).map(w=>Store.wallet(w).name);
+    const tot=ok.reduce((s,i)=>s+Cart.amt(i),0);
+    if(!confirm(`Centang ${ok.length} barang senilai ${rp(tot)} dan potong saldo?${skip?`\n${skip} barang tanpa harga dilewati.`:''}${low.length?`\nSaldo ${low.join(', ')} akan kurang.`:''}`))return;
+    ok.forEach(i=>Cart.buy(i,true));Store.save();UI.render();UI.toast(ok.length+' barang dibeli: '+rp(tot));
+  },
+  'cart-clear'(){if(!confirm('Hapus semua barang yang sudah dibeli dari daftar? Transaksinya tetap tercatat.'))return;Store.d.cart=Store.d.cart.filter(i=>!i.done);Store.save();UI.render()}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.name==='cart_q')Cart.draft=t.value});
+document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.name==='cart_q'&&e.key==='Enter'){e.preventDefault();XA['cart-add']()}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.name==='cart_w'){Store.cfg.cartWallet=t.value;Store.save();UI.render()}});
+{const _r=UI.refreshSheet;UI.refreshSheet=function(){if(this.sk==='cart-edit')return;return _r.call(this)}}
+{const _r=UI.renderHome;UI.renderHome=function(){
+  _r.call(this);
+  const S=Cart.stats(),hero=$('#v-home .hero');
+  if(hero&&S.open.length)hero.insertAdjacentHTML('afterend',`<button class="remind rip" data-sheet="cart" style="width:100%;text-align:left"><b>🛒 Keranjang belanja</b><span>${S.open.length} belum dibeli · perkiraan ${rp(S.est)}</span></button>`);
+}}
+HELP_ITEMS.push(['Keranjang belanja','Tulis barang beserta harga (contoh "susu 25rb" atau "2x telur 28rb"), lalu centang saat dibeli. Pengeluaran langsung tercatat dan saldo dompet terpotong. Hapus centang untuk membatalkan.','cart','Buka Keranjang Belanja']);
 /* ========== Mulai ========== */
 Store.load();applyCats();Theme.apply();UI.render();Recurring.run();Inbox.start();PWA.init();Rem.check();setInterval(()=>Rem.check(),36e5);Lock.init();Report.auto();setTimeout(()=>Insights.run(),1500);setInterval(()=>{Report.auto();Insights.run()},36e5);
 

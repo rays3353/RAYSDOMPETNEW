@@ -131,3 +131,7 @@ Q. RILIS DI GITHUB + VERCEL (https://raysdompet.vercel.app/)
 
 R. VERSI 1.6.9
   Perbaikan sinkron (Store.fix). Setelah memasang, buka Pengaturan -> Sinkron Perangkat dan coba "Sinkron sekarang".
+
+S. KERANJANG BELANJA (1.7.0)
+  Pengaturan -> Keranjang Belanja (atau kartu di Beranda). Ketik "susu 25rb" lalu Tambah, ketuk lingkaran untuk mencentang.
+  Centang = transaksi pengeluaran dicatat dan saldo terpotong. Hapus centang = dibatalkan dan saldo kembali.
