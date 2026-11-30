@@ -5,6 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#6750a4">
 <link rel="manifest" href="manifest.json">
+<meta name="description" content="Aplikasi catatan keuangan pribadi di browser. Catat lewat Telegram, scan struk dengan AI, simpan bukti ke Google Drive. Tanpa akun, data di perangkat Anda.">
+<meta name="author" content="Rays">
+<meta name="application-name" content="raysdompet x claude">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://raysdompet.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="raysdompet x claude">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="raysdompet x claude: catatan keuangan pribadi">
+<meta property="og:description" content="Aplikasi catatan keuangan pribadi di browser. Catat lewat Telegram, scan struk dengan AI, simpan bukti ke Google Drive. Tanpa akun, data di perangkat Anda.">
+<meta property="og:url" content="https://raysdompet.vercel.app/">
+<meta property="og:image" content="https://raysdompet.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="raysdompet x claude: catatan keuangan pribadi dengan Telegram, scan struk AI, dan Google Drive">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="raysdompet x claude: catatan keuangan pribadi">
+<meta name="twitter:description" content="Aplikasi catatan keuangan pribadi di browser. Catat lewat Telegram, scan struk dengan AI, simpan bukti ke Google Drive. Tanpa akun, data di perangkat Anda.">
+<meta name="twitter:image" content="https://raysdompet.vercel.app/og-image.png">
 <script defer crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script defer crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
@@ -548,12 +567,12 @@ const Recurring={run(){
 }};
 const Backup={
   dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},
-  json(){this.dl(`raysdompet-${todayISO()}.json`,JSON.stringify({...Store.d,cfg:{...Store.cfg,gKey:'',drive:Store.cfg.drive?{...Store.cfg.drive,key:''}:undefined}},null,2),'application/json')},
+  json(){this.dl(`raysdompet-${todayISO()}.json`,JSON.stringify({...Store.d,cfg:{...Store.cfg,gKey:'',token:'',srvKey:'',drive:Store.cfg.drive?{...Store.cfg.drive,key:''}:undefined}},null,2),'application/json')},
   csv(){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
     const rows=[['Tanggal','Tipe','Kategori','Dompet','Ke dompet','Nominal','Catatan'],...Store.sorted().map(t=>[t.date,TYPE_LABEL[t.type],t.cat,Store.wallet(t.wallet)?.name,Store.wallet(t.to)?.name||'',t.amount,t.note])];
     this.dl(`transaksi-${todayISO()}.csv`,'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv')},
   import(f){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.wallets)||!Array.isArray(d.tx)||!d.cfg)throw 0;
-    if(!confirm('Ganti semua data saat ini dengan isi backup?'))return;d.cfg.gKey=d.cfg.gKey||Store.cfg.gKey||'';if(d.cfg.drive&&!d.cfg.drive.key&&Store.cfg.drive)d.cfg.drive.key=Store.cfg.drive.key;localStorage.setItem(Store.K,JSON.stringify(d));location.reload()}catch(e){UI.toast('File backup tidak valid')}};r.readAsText(f)}
+    if(!confirm('Ganti semua data saat ini dengan isi backup?'))return;d.cfg.gKey=d.cfg.gKey||Store.cfg.gKey||'';d.cfg.token=d.cfg.token||Store.cfg.token||'';d.cfg.srvKey=d.cfg.srvKey||Store.cfg.srvKey||'';if(d.cfg.drive&&!d.cfg.drive.key&&Store.cfg.drive)d.cfg.drive.key=Store.cfg.drive.key;localStorage.setItem(Store.K,JSON.stringify(d));location.reload()}catch(e){UI.toast('File backup tidak valid')}};r.readAsText(f)}
 };
 const Parse={
   KW:{expense:[['Makanan',/makan|minum|kopi|nasi|jajan|resto|warung|bakso|sate|snack|ayam/],['Transportasi',/bensin|ojek|grab|gojek|parkir|tol|bus|kereta|angkot|transport/],['Belanja',/belanja|beli|shopee|tokped/],['Tagihan',/listrik|pulsa|internet|wifi|tagihan|cicil|bayar/],['Hiburan',/nonton|film|game|netflix|spotify|hiburan/],['Kesehatan',/obat|dokter|apotek|sehat/],['Pendidikan',/sekolah|kursus|buku|kuliah|spp/]],
@@ -2514,7 +2533,7 @@ document.addEventListener('change',async e=>{
   catch(x){UI.toast('Foto tidak bisa dibaca. Coba foto lain.')}
   e.target.value='';
 });
-const APP_VERSION='2026.11.12-2';
+const APP_VERSION='1.6.8';
 Object.assign(XA,{
   'wish-cek'(el){
     const w=Store.d.wish.find(x=>x.id===el.dataset.id);if(!w)return;UI.sheet('afford');
@@ -2987,7 +3006,7 @@ const Health={
     const R=[];this.res=R;const add=(ok,t,d,fix)=>{R.push({ok,t,d,fix});this.paint()},c=Store.cfg;
     const to=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('waktu habis')),ms))]);
     const web=/^https?:$/.test(location.protocol);
-    add(null,'Versi aplikasi','Versi '+APP_VERSION);
+    add(Upd.avail()?null:true,'Versi aplikasi','Versi '+APP_VERSION+' · '+Sync.plat()+(Upd.avail()?' · tersedia '+Upd.latest:' · terbaru'),Upd.avail()?{sheet:'about',txt:'Buka Tentang'}:null);
     add(web,'Cara membuka aplikasi',web?'Lewat alamat web: semua fitur tersedia':'Dibuka dari berkas lokal: scan struk, notifikasi, dan pasang aplikasi terbatas. Buka lewat alamat https hosting.');
     try{const per=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():null;add(per===true?true:per===false?false:null,'Penyimpanan permanen',per===true?'Aktif: browser tidak menghapus data saat memori penuh':per===false?'Belum aktif: data bisa terhapus bila memori HP penuh':'Tidak didukung browser ini',per===false?{act:'health-persist',txt:'Aktifkan'}:null)}catch(e){add(null,'Penyimpanan permanen','Tidak bisa diperiksa')}
     const kb=Math.round((localStorage.getItem(Store.K)||'').length/1024);add(kb<3500,'Ukuran data',kb+' KB dari sekitar 5.000 KB batas browser'+(kb>=3500?'. Hampir penuh: buat backup lalu hapus data lama.':''));
@@ -3009,7 +3028,7 @@ const Health={
     if(!c.gKey)add(null,'Gemini (di browser)','API key belum diisi: scan struk dan fitur AI di aplikasi tidak aktif',{dact:'set',txt:'Buka Integrasi'});
     else{try{const j=await to(Gemini.json('Balas persis JSON {"ok":true}'),20000);add(!!(j&&j.ok),'Gemini (di browser)',j&&j.ok?'API key berfungsi':'Balasan tak terduga')}catch(e){add(false,'Gemini (di browser)',e.message)}}
     const I=this.dataIssues();add(I.length?null:true,'Konsistensi data',I.length?I.join('; '):'Tidak ada masalah terdeteksi');
-    const okN=R.filter(r=>r.ok===true).length;add(null,'Ringkasan',okN+' dari '+R.length+' pemeriksaan baik');
+    const okN=R.filter(r=>r.ok===true).length,bad=R.filter(r=>r.ok===false).length;add(bad?false:true,'Ringkasan',okN+' dari '+R.length+' pemeriksaan baik'+(bad?', '+bad+' perlu diperbaiki':''));
   },
   report(){return['Laporan pemeriksaan raysdompet x claude','Versi '+APP_VERSION,'Alamat: '+location.protocol,'Perangkat: '+navigator.userAgent.slice(0,80),'',...(this.res||[]).map(r=>(r.ok===true?'[OK] ':r.ok===false?'[GAGAL] ':'[CEK] ')+r.t+': '+String(r.d).replace(/Rp\s?\d[\d.,]*/g,'Rp***').replace(/\d{6,}/g,'***'))].join('\n')}
 };
@@ -3839,8 +3858,8 @@ const Upd={
   async check(manual){
     if(!/^https?:$/.test(location.protocol)){if(manual)UI.toast('Cek versi butuh alamat web (https)');return}
     try{
-      const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'}),t=await r.text(),m=t.match(/const APP_VERSION='([^']+)'/);
-      if(m){this.latest=m[1];UI.render();if(manual)UI.toast(m[1]!==APP_VERSION?'Versi baru tersedia: '+m[1]:'Sudah versi terbaru')}
+      const r=await fetch((Sync.native()?'https://raysdompet.vercel.app/':'')+'index.html?_='+Date.now(),{cache:'no-store'}),t=await r.text(),m=t.match(/const APP_VERSION='([^']+)'/);
+      if(m){this.latest=m[1];UI.render();if(manual)UI.toast(Upd.cmp(m[1],APP_VERSION)>0?'Versi baru tersedia: '+m[1]:'Sudah versi terbaru')}
     }catch(e){if(manual)UI.toast('Tidak bisa memeriksa versi')}
   }
 };
@@ -3849,7 +3868,7 @@ const SETMAP={
   groups:[
     ['Dompet & Keuangan',['sheet:debt','sheet:bill','sheet:goal','sheet:wish','sheet:cat','sheet:fee','sheet:fund','sheet:best','sheet:recon','sheet:match','sheet:people','sheet:split','sheet:deps','sheet:kurs','sheet:homeview','sheet:multi']],
     ['Otomatis & AI',['sheet:rules','sheet:ai','sheet:afford','sheet:tidy','sheet:tone','sheet:score','sheet:game','sheet:wrap','sheet:card']],
-    ['Server & Integrasi',['sheet:srv','sheet:customtheme']],
+    ['Server & Integrasi',['sheet:srv','sheet:sync','sheet:customtheme']],
     ['Data & Keamanan',['act:bjson','act:bimp','act:bcsv','sheet:health']],
     ['Tentang',['sheet:help','upd','sheet:about','act:theme']]
   ]
@@ -3864,7 +3883,7 @@ const SETMAP={
     R[k]={t:(el.querySelector('b')||{}).textContent||'',s:(el.querySelector('small')||{}).textContent||'',i:ic?ic.textContent:'apps',attr:el.dataset.sheet?`data-sheet="${el.dataset.sheet}"`:`data-act="${el.dataset.act}"`};
   });
   const c=Store.cfg,cur=Sched.current(),T=Themes.LIST[c.themeStyle||'material'],used=new Set(['sheet:profile']);
-  R['sheet:about']={t:'Tentang',s:'Versi, tautan, dan proyek',i:'info',attr:'data-sheet="about"'};
+  R['sheet:about']={t:'Tentang',s:'Versi, tautan, dan proyek',i:'info',attr:'data-sheet="about"'};R['sheet:sync']={t:'Sinkron Perangkat',s:Sync.ok()?'Aktif · '+Sync.plat():'Hubungkan web dan APK',i:'sync',attr:'data-sheet="sync"'};
   const av=c.avatarImg?`<img src="${c.avatarImg}" alt="">`:esc(c.avatar||'🙂');
   const banner=c.avatarImg?`background-image:linear-gradient(135deg,color-mix(in srgb,var(--p) 55%,transparent),transparent),url(${c.avatarImg})`:'';
   const prof=`<div class="stp"><div class="stb" style="${banner}"></div><span class="stav"><span class="i">${av}</span></span><button class="stk rip" data-sheet="profile">Kelola profil <span class="ms">arrow_forward</span></button><div class="stn"><b>${esc(c.name||'Pengguna')}</b><small>${esc((cur?'Mode '+cur.name+' · ':'')+T.n)}</small></div></div>`;
@@ -3884,7 +3903,7 @@ const SETMAP={
 Object.assign(Sheets,{
   about(){
     const web=/^https?:$/.test(location.protocol),T=(k,l,i,f)=>`<button class="stc rip ${f?'f':''}" ${k}><span class="ms">${i}</span>${l}</button>`;
-    return{t:'Tentang',h:`<div style="display:grid;place-items:center;gap:12px;padding:8px 0"><div class="abl" style="clip-path:url(#clipSun)"><img src="icon-192.png" alt=""></div><b style="font-size:26px;text-align:center">raysdompet x claude</b><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><span class="chip on">Versi ${APP_VERSION}</span><span class="chip">${web?'Web / PWA':'Berkas lokal'}</span></div></div>
+    return{t:'Tentang',h:`<div style="display:grid;place-items:center;gap:12px;padding:8px 0"><div class="abl" style="clip-path:url(#clipSun)"><img src="icon-192.png" alt=""></div><b style="font-size:26px;text-align:center">raysdompet x claude</b><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><span class="chip on">Versi ${APP_VERSION}</span><span class="chip">${Sync.native()?'APK Android':web?'Web / PWA':'Berkas lokal'}</span></div></div>
       <b>Tautan</b><div class="stl3">${T('data-sheet="help"','Bantuan','help',1)}${T('data-sheet="health"','Periksa','health_and_safety')}${T('data-sheet="themes"','Tema','palette')}${T('data-sheet="drive"','Drive','cloud_upload')}${T('data-act="bjson"','Backup','download')}${T('data-reload','Muat ulang','refresh')}</div>
       <b>Proyek</b>
       <div class="gc" style="margin:0"><b>Dibuat dengan bantuan Claude</b><small style="display:block;color:var(--var)">Aplikasi pencatatan keuangan pribadi yang berjalan di browser Anda.</small></div>
@@ -3898,6 +3917,168 @@ document.addEventListener('click',e=>{
 setTimeout(()=>Upd.check(),3500);setInterval(()=>Upd.check(),18e5);
 {const _r=UI.renderSet;UI.renderSet=function(){_r.call(this);const t=$('#v-set .stt[data-sheet=themes] small');if(t)t.textContent=Themes.LIST[Store.cfg.themeStyle||'material'].n+' · warna dan animasi'}}
 {const _g=UI.go;UI.go=function(v){_g.call(this,v);document.body.dataset.view=v}}
+/* ========== Tentang: tautan Rays ========== */
+const SOSMED=[
+  ['TikTok','@rays_ft_elaina','https://www.tiktok.com/@rays_ft_elaina','music_note'],
+  ['Instagram','rayskunnn.project','https://www.instagram.com/rayskunnn.project','photo_camera'],
+  ['YouTube','@rays_ft_elaina','https://youtube.com/@rays_ft_elaina','play_circle'],
+  ['Discord','Gabung komunitas','https://discord.gg/mv5KRpsg7m','forum'],
+  ['Dukung','SociaBuzz','https://sociabuzz.com/rayskunnn/tribe','favorite']
+];
+Object.assign(Sheets,{
+  about(){
+    const web=/^https?:$/.test(location.protocol),T=(k,l,i,f)=>`<button class="stc rip ${f?'f':''}" ${k}><span class="ms">${i}</span>${l}</button>`;
+    const L=SOSMED.map((s,i)=>`<a class="stc rip ${i===4?'f':''}" href="${s[2]}" target="_blank" rel="noopener noreferrer"><span class="ms">${s[3]}</span>${s[0]}<small style="font-weight:500;opacity:.75;font-size:11px;word-break:break-all;text-align:center">${s[1]}</small></a>`).join('');
+    return{t:'Tentang',h:`<div style="display:grid;place-items:center;gap:12px;padding:8px 0"><div class="abl" style="clip-path:url(#clipSun)"><img src="icon-192.png" alt=""></div><b style="font-size:26px;text-align:center">raysdompet x claude</b><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><span class="chip on">Versi ${APP_VERSION}</span><span class="chip">${Sync.native()?'APK Android':web?'Web / PWA':'Berkas lokal'}</span></div><small style="color:var(--var);text-align:center">Dibuat oleh Rays dengan bantuan Claude</small></div>
+      <b>Ikuti Rays</b><div class="stl3" style="grid-template-columns:repeat(2,1fr)">${L}</div>
+      <b>Menu cepat</b><div class="stl3">${T('data-sheet="help"','Bantuan','help')}${T('data-sheet="health"','Periksa','health_and_safety')}${T('data-sheet="themes"','Tema','palette')}${T('data-sheet="drive"','Drive','cloud_upload')}${T('data-act="bjson"','Backup','download')}${T('data-reload','Muat ulang','refresh')}</div>
+      <b>Proyek</b>
+      <div class="gc" style="margin:0"><b>Data tetap milik Anda</b><small style="display:block;color:var(--var)">Catatan tersimpan di perangkat ini. Server Telegram, Gemini, dan Google Drive hanya aktif bila Anda mengaturnya sendiri.</small></div>
+      <div class="gc" style="margin:0"><b>Bukan nasihat keuangan</b><small style="display:block;color:var(--var)">Hasil OCR dan saran AI bisa keliru. Periksa kembali sebelum mengambil keputusan.</small></div>
+      <a class="stc rip" href="privacy.html" target="_blank" rel="noopener" style="flex-direction:row;justify-content:center"><span class="ms">lock</span>Kebijakan privasi</a>`};
+  }
+});
+/* ========== Sinkron Perangkat (web dan APK Capacitor) + versi ========== */
+Upd.cmp=function(a,b){
+  const n=v=>{v=String(v||'');return/^20\d\d\./.test(v)?[0,0,0]:(v.match(/\d+/g)||[0]).map(Number)},x=n(a),y=n(b);
+  for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}
+  return 0;
+};
+Upd.avail=function(){return!!this.latest&&this.cmp(this.latest,APP_VERSION)>0&&Store.cfg.updDismiss!==this.latest};
+const SYNC_BLOCK=['token','chat','tgOn','tgIn','tgOff','tgPoll','offset','srvOn','srvUrl','srvKey','srvSeen','srvOcr','gKey','gModel','sync','photoQ','photoDone','drive','driveSeq','schedKey','schedHold','schedLocked','schedQuiet','updDismiss','remSent','repSent','insSent','closeSent','recSent','morSent','syncDirty','devName'];
+const Sync={
+  busy:0,quiet:0,cm:null,
+  C(){return Store.cfg.sync||null},
+  ok(){const c=this.C();return!!(c&&c.url&&c.key&&c.pass)},
+  native(){try{return!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}},
+  plat(){return this.native()?'APK Android':'Web'},
+  dev(){const c=Store.cfg;if(!c.devName)c.devName=this.plat()+' '+Math.random().toString(36).slice(2,5);return c.devName},
+  b64(buf){const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)},
+  unb64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a},
+  async K(){
+    const p=this.C().pass;if(this._k&&this._k.p===p)return this._k;
+    if(!(window.crypto&&crypto.subtle))throw new Error('Enkripsi butuh alamat https (bukan berkas lokal)');
+    const E=new TextEncoder(),h=new Uint8Array(await crypto.subtle.digest('SHA-256',E.encode('room:'+p))),room=[...h].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32);
+    const base=await crypto.subtle.importKey('raw',E.encode(p),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:E.encode('raysdompet-sync-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    return this._k={p,room,key};
+  },
+  async enc(obj){const{key}=await this.K(),iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return this.b64(iv)+'.'+this.b64(ct)},
+  async dec(blob){const{key}=await this.K(),[a,b]=String(blob).split('.');try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:this.unb64(a)},key,this.unb64(b))))}catch(e){throw new Error('Gagal membuka data: kata sandi hubung berbeda atau data rusak')}},
+  payload(){const d=JSON.parse(JSON.stringify(Store.d));SYNC_BLOCK.forEach(k=>delete d.cfg[k]);return{v:1,at:Date.now(),dev:this.dev(),d}},
+  hash(){const p=this.payload();delete p.at;delete p.dev;const s=JSON.stringify(p);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h},
+  async call(method,body){
+    const c=this.C(),{room}=await this.K();
+    const r=await fetch(`${c.url.replace(/\/+$/,'')}/sync?r=${room}`,{method,headers:{'x-app-key':c.key,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+    if(r.status===401)throw new Error('APP_KEY ditolak Worker');
+    let j;try{j=await r.json()}catch(e){throw new Error('Worker belum mendukung sinkron: pasang worker.js terbaru')}
+    if(j.conflict)return j;if(!j.ok)throw new Error(j.error||'Sinkron gagal');return j;
+  },
+  save(){this.quiet=1;try{Store.save()}finally{this.quiet=0}},
+  apply(p){
+    const keep={};SYNC_BLOCK.forEach(k=>{if(k in Store.cfg)keep[k]=Store.cfg[k]});
+    Store.d=p.d;Store.d.cfg=Object.assign({},p.d.cfg,keep);Store.fix();applyCats();Store.tx.forEach(t=>Proc.seen.add(t.id));
+    Theme.apply();try{Priv.apply&&Priv.apply()}catch(e){}
+  },
+  merge(p){
+    const L=Store.d,Rm=p.d,key=o=>o&&typeof o==='object'?(o.id!==undefined?'i'+o.id:o.name!==undefined?'n'+(o.type||'')+o.name:JSON.stringify(o)):String(o);
+    for(const k in Rm){
+      if(k==='cfg')continue;const a=Rm[k];
+      if(Array.isArray(a)){L[k]=Array.isArray(L[k])?L[k]:[];const have=new Set(L[k].map(key));a.forEach(o=>{if(!have.has(key(o))){L[k].push(o);have.add(key(o))}})}
+      else if(a&&typeof a==='object')L[k]=Object.assign({},a,L[k]||{});
+      else if(L[k]===undefined)L[k]=a;
+    }
+    const rc=Rm.cfg||{};for(const k in rc)if(!(k in L.cfg))L.cfg[k]=rc[k];
+    Store.fix();applyCats();Store.tx.forEach(t=>Proc.seen.add(t.id));
+  },
+  async run(mode){
+    if(!this.ok()||this.busy)return;this.busy=1;const c=this.C();
+    try{
+      const meta=await this.call('GET'),rev=c.rev||0;let dirty=!!Store.cfg.syncDirty;
+      if(mode==='auto'){
+        if(dirty&&c.hash!==undefined&&this.hash()===c.hash){delete Store.cfg.syncDirty;dirty=false;this.save()}
+        if(meta.rev===rev&&!dirty)return;
+        if(meta.rev>rev&&!dirty)mode='pull';
+        else if(meta.rev===rev&&dirty)mode='push';
+        else return this.conflict(meta);
+      }
+      if(mode==='pull'){
+        if(!meta.blob)return UI.toast('Server belum berisi data');
+        const p=await this.dec(meta.blob);this.apply(p);Store.cfg.sync.rev=meta.rev;Store.cfg.sync.at=Date.now();Store.cfg.sync.hash=this.hash();delete Store.cfg.syncDirty;this.save();UI.render();UI.toast('Data diambil dari '+(p.dev||'server'));
+      }else if(mode==='merge'){
+        if(meta.blob)this.merge(await this.dec(meta.blob));await this.push(meta.rev);UI.render();
+      }else await this.push(meta.rev);
+    }catch(e){UI.toast('Sinkron gagal: '+e.message)}
+    finally{this.busy=0;if(UI.sk==='sync')UI.sheet('sync')}
+  },
+  async push(expect){
+    const c=this.C(),blob=await this.enc(this.payload()),r=await this.call('POST',{expect,blob,dev:this.dev()});
+    if(r.conflict)return this.conflict(r);
+    c.rev=r.rev;c.at=Date.now();c.hash=this.hash();delete Store.cfg.syncDirty;this.save();UI.toast('Data dikirim ke server');
+  },
+  conflict(m){this.cm=m;UI.toast('Perangkat lain juga berubah. Pilih cara sinkron.');UI.sheet('sync')},
+  soon(){clearTimeout(this._t);if(!this.ok()||this.C().auto===false)return;this._t=setTimeout(()=>this.run('auto'),20000)},
+  newPass(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(20));return[...r].map(x=>A[x%A.length]).join('')},
+  code(){const c=this.C();return'RDS1.'+btoa(unescape(encodeURIComponent(JSON.stringify({u:c.url,k:c.key,p:c.pass})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  parse(code){
+    try{
+      let s=String(code).trim().replace(/^RDS1\./,'').replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);
+      const o=JSON.parse(decodeURIComponent(escape(atob(s))));
+      return/^https:\/\//.test(o.u||'')&&o.k&&String(o.p||'').length>=12?o:null;
+    }catch(e){return null}
+  }
+};
+{const _s=Store.save;Store.save=function(){if(!Sync.quiet&&Sync.ok()&&this.d&&this.d.cfg){this.d.cfg.syncDirty=Date.now();Sync.soon()}return _s.apply(this,arguments)}}
+Object.assign(Sheets,{
+  sync(){
+    const c=Store.cfg.sync,S=Sync,intro=`<p class="hint">Hubungkan versi web dan APK Capacitor agar data sama. Data dienkripsi di perangkat sebelum dikirim, dan server (Worker Anda) hanya menyimpan data yang tidak terbaca. Perangkat ini: <b>${S.plat()}</b>.</p>`;
+    if(!S.ok())return{t:'Sinkron Perangkat',h:`${intro}
+      <b>Perangkat utama (yang sudah berisi data)</b>
+      ${inp('URL Worker','sy_url',`type="url" placeholder="https://nama.workers.dev" value="${esc(Store.cfg.srvUrl||'')}" autocomplete="off"`)}${inp('APP_KEY Worker','sy_key',`type="password" autocomplete="off" value="${esc(Store.cfg.srvKey||'')}"`)}
+      <button class="btn f rip" data-a="sync-new" style="justify-self:start">Aktifkan dan kirim data</button>
+      <b>Perangkat lain (ingin menerima data)</b>
+      <div class="fld"><label>Tempel kode hubung dari perangkat utama</label><textarea name="sy_code" rows="3" placeholder="RDS1.…"></textarea></div>
+      <button class="btn o rip" data-a="sync-join" style="justify-self:start">Sambungkan dan ambil data</button>
+      <p class="hint">Worker perlu versi terbaru (ada endpoint /sync). Token Telegram, kunci Gemini, dan pengaturan Drive tidak ikut disinkronkan, jadi diatur terpisah di tiap perangkat.</p>`};
+    const dirty=!!Store.cfg.syncDirty,at=c.at?new Date(c.at).toLocaleString('id-ID'):'belum pernah';
+    return{t:'Sinkron Perangkat',h:`${intro}
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip on">${esc(S.dev())}</span><span class="chip">Revisi ${c.rev||0}</span><span class="chip">${dirty?'Ada perubahan belum terkirim':'Sudah sinkron'}</span></div>
+      <small class="hint">Terakhir sinkron: ${esc(at)}</small>
+      ${S.cm?`<div class="remind" style="cursor:default"><b>⚠️ Perangkat ${esc(S.cm.dev||'lain')} juga berubah</b><span>Pilih salah satu cara di bawah. Ambil dari server menimpa data di sini, Kirim ke server menimpa data di server, Gabungkan menambahkan yang belum ada di kedua sisi.</span></div>`:''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn f rip" data-a="sync-now">Sinkron sekarang</button><button class="btn o rip" data-a="sync-pull">Ambil dari server</button><button class="btn o rip" data-a="sync-push">Kirim ke server</button><button class="btn o rip" data-a="sync-merge">Gabungkan</button></div>
+      <label class="chip" style="height:auto;padding:10px 14px;justify-content:space-between;width:100%"><span>Sinkron otomatis (saat dibuka dan setelah ada perubahan)</span><input type="checkbox" data-syncauto ${c.auto!==false?'checked':''} style="width:20px;height:20px;accent-color:var(--p)"></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o rip" data-a="sync-code">Salin kode hubung</button><button class="btn d rip" data-a="sync-off">Putuskan</button></div>
+      <p class="hint">Kode hubung berisi alamat Worker, APP_KEY, dan kata sandi enkripsi. Kirim hanya ke perangkat Anda sendiri. Putuskan tidak menghapus data di server.</p>
+      <p class="hint">Catatan: pada Gabungkan, transaksi yang sengaja Anda hapus di satu perangkat bisa muncul lagi dari perangkat lain.</p>`};
+  }
+});
+Object.assign(XA,{
+  async 'sync-new'(){
+    const url=fv('sy_url').trim().replace(/\/+$/,''),key=fv('sy_key').trim();
+    if(!/^https:\/\//.test(url)||!key)return UI.toast('Isi URL Worker (https) dan APP_KEY');
+    Store.cfg.sync={url,key,pass:Sync.newPass(),rev:0,auto:true};Sync.dev();Store.save();UI.sheet('sync');await Sync.run('push');
+  },
+  async 'sync-join'(){
+    const o=Sync.parse(fv('sy_code'));if(!o)return UI.toast('Kode hubung tidak valid');
+    if(Store.tx.length&&!confirm('Data di perangkat ini akan diganti dengan data dari server. Lanjutkan?'))return;
+    Store.cfg.sync={url:o.u.replace(/\/+$/,''),key:o.k,pass:o.p,rev:0,auto:true};Sync.dev();Store.save();UI.sheet('sync');await Sync.run('pull');
+  },
+  'sync-now'(){Sync.cm=null;Sync.run('auto')},
+  'sync-pull'(){if(!confirm('Data di perangkat ini akan diganti dengan data dari server. Lanjutkan?'))return;Sync.cm=null;Sync.run('pull')},
+  'sync-push'(){if(!confirm('Data di server akan diganti dengan data dari perangkat ini. Lanjutkan?'))return;Sync.cm=null;Sync.run('push')},
+  'sync-merge'(){Sync.cm=null;Sync.run('merge')},
+  async 'sync-code'(){try{await navigator.clipboard.writeText(Sync.code());UI.toast('Kode hubung disalin. Tempel di perangkat lain.')}catch(e){UI.toast('Tidak bisa menyalin otomatis')}},
+  'sync-off'(){if(!confirm('Putuskan sinkron di perangkat ini? Data di server tidak dihapus.'))return;delete Store.cfg.sync;delete Store.cfg.syncDirty;Sync.cm=null;Store.save();UI.sheet('sync')}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.syncauto!==undefined&&Store.cfg.sync){Store.cfg.sync.auto=t.checked;Sync.save();UI.toast(t.checked?'Sinkron otomatis aktif':'Sinkron otomatis dimatikan')}});
+{const _r=UI.renderSet;UI.renderSet=function(){
+  _r.call(this);
+  if(!Sync.native())return;
+  const u=$('#v-set .stu');if(u){const b=u.querySelector('[data-reload]');if(b)b.outerHTML='<a class="chip rip" href="https://raysdompet.vercel.app/" target="_blank" rel="noopener">Buka web</a>';const s=u.querySelector('small');if(s)s.textContent=(Upd.latest||'')+' · perbarui APK atau pakai versi web'}
+}}
+setTimeout(()=>Sync.run('auto'),4500);setInterval(()=>{if(!document.hidden)Sync.run('auto')},3e5);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>Sync.run('auto'),1500)});
+HELP_ITEMS.push(['Menyambungkan web dan APK (sinkron)','Buka Pengaturan, Sinkron Perangkat. Di perangkat utama, isi URL dan APP_KEY Worker lalu Aktifkan. Salin kode hubung, lalu tempel di perangkat lain dan sambungkan. Data dienkripsi sebelum dikirim.','sync','Buka Sinkron Perangkat']);
 /* ========== Mulai ========== */
 Store.load();applyCats();Theme.apply();UI.render();Recurring.run();Inbox.start();PWA.init();Rem.check();setInterval(()=>Rem.check(),36e5);Lock.init();Report.auto();setTimeout(()=>Insights.run(),1500);setInterval(()=>{Report.auto();Insights.run()},36e5);
 

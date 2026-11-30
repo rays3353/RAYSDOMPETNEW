@@ -1,0 +1,5 @@
+node_modules/
+capacitor/www/
+capacitor/android/app/build/
+capacitor/android/.gradle/
+.DS_Store

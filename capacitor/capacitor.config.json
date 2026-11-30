@@ -1,0 +1,8 @@
+{
+  "appId": "com.rays.raysdompet",
+  "appName": "raysdompet",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
