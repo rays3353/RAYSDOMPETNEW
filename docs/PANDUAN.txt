@@ -128,3 +128,6 @@ Q. RILIS DI GITHUB + VERCEL (https://raysdompet.vercel.app/)
   - Tentang: Pengaturan -> Tentang berisi tautan TikTok, Instagram, YouTube, Discord, dan SociaBuzz.
   - Backup JSON kini tidak memuat token Telegram dan kunci server/Drive/Gemini.
   - Tambahkan berkas LICENSE (misalnya MIT) sebelum rilis publik. Versi aplikasi: 2026.11.13-1.
+
+R. VERSI 1.6.9
+  Perbaikan sinkron (Store.fix). Setelah memasang, buka Pengaturan -> Sinkron Perangkat dan coba "Sinkron sekarang".

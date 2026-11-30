@@ -2533,7 +2533,7 @@ document.addEventListener('change',async e=>{
   catch(x){UI.toast('Foto tidak bisa dibaca. Coba foto lain.')}
   e.target.value='';
 });
-const APP_VERSION='1.6.8';
+const APP_VERSION='1.6.9';
 Object.assign(XA,{
   'wish-cek'(el){
     const w=Store.d.wish.find(x=>x.id===el.dataset.id);if(!w)return;UI.sheet('afford');
@@ -3945,6 +3945,7 @@ Upd.cmp=function(a,b){
   return 0;
 };
 Upd.avail=function(){return!!this.latest&&this.cmp(this.latest,APP_VERSION)>0&&Store.cfg.updDismiss!==this.latest};
+Store.fix=function(){try{localStorage.setItem(this.K,JSON.stringify(this.d))}catch(e){}return this.load()};
 const SYNC_BLOCK=['token','chat','tgOn','tgIn','tgOff','tgPoll','offset','srvOn','srvUrl','srvKey','srvSeen','srvOcr','gKey','gModel','sync','photoQ','photoDone','drive','driveSeq','schedKey','schedHold','schedLocked','schedQuiet','updDismiss','remSent','repSent','insSent','closeSent','recSent','morSent','syncDirty','devName'];
 const Sync={
   busy:0,quiet:0,cm:null,
