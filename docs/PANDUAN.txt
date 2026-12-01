@@ -140,3 +140,8 @@ T. SUARA, WIDGET, DAN NOTIFIKASI (1.8.0)
   - Suara web: ikon mikrofon di header (Chrome Android atau desktop; butuh izin mikrofon). Tanpa dukungan, pakai mikrofon keyboard.
   - Suara Telegram: kirim voice note (di bawah 1 menit). Pasang server/worker.js terbaru. Butuh GEMINI_KEY.
   - APK: jalankan "npm run native" lalu "npm run sync" di folder capacitor (lihat capacitor/README-APK.md).
+
+U. LAYAR LEBAR DAN ISI WIDGET (1.9.0)
+  - Layar lebar/miring otomatis aktif di lebar 900px ke atas, atau HP landscape. Tidak ada pengaturan khusus.
+  - Isi widget: Pengaturan -> Widget & Pintasan Android -> Atur isi widget. Setelah mengganti kode native, jalankan ulang
+    "npm run native" lalu "npm run sync" di folder capacitor, kemudian pasang ulang APK (tata letak widget berubah).

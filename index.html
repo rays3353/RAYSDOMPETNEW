@@ -42,7 +42,7 @@
 :root[data-dark="1"]{--inc:hsl(150 50% 74%);--exp:hsl(5 80% 78%)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{font:400 15px/1.45 Figtree,system-ui,sans-serif;background:var(--bg);color:var(--on);transition:background .3s,color .3s;padding-top:env(safe-area-inset-top)}
+body{overflow-x:clip;font:400 15px/1.45 Figtree,system-ui,sans-serif;background:var(--bg);color:var(--on);transition:background .3s,color .3s;padding-top:env(safe-area-inset-top)}
 .ms{font-family:'Material Symbols Rounded';font-size:24px;line-height:1;font-weight:400;font-style:normal;display:inline-block;user-select:none;font-variation-settings:'FILL' 1}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer}
@@ -306,6 +306,51 @@ body[data-view=set] .fab{display:none}
 .ci .cp{font-size:15px;white-space:nowrap}
 .ci.done .m b{text-decoration:line-through;opacity:.55}.ci.done{opacity:.8}
 @media(max-width:380px){header .ib{width:34px;height:34px}}
+
+/* ===== Tampilan layar lebar dan HP miring ===== */
+.wpv{border-radius:22px;padding:14px;display:grid;gap:3px;max-width:340px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.wpv small{opacity:.85;font-size:12px}.wpv .l1{font-size:28px;font-weight:800;line-height:1.1}
+.wpv .r{display:flex;justify-content:space-between;gap:8px;font-size:13px}.wpv .r b{font-weight:700}
+.wpv .wb{display:flex;gap:6px;margin-top:8px}.wpv .wb span{flex:1;text-align:center;padding:8px 0;border-radius:16px;background:rgba(128,128,128,.25);font-size:12px;font-weight:700}
+.wsw{display:flex;gap:8px;flex-wrap:wrap}.wsw button{width:42px;height:42px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}.wsw button.on{border-color:var(--on)}
+@media (min-width:900px),(orientation:landscape) and (min-width:700px){
+  :root{--rail:92px}
+  body{padding-left:var(--rail)}
+  nav{inset:0 auto 0 0;width:var(--rail);flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;padding:16px 8px;overflow:auto}
+  nav button{flex:none;max-width:none;padding:6px 0}
+  nav button span.pill{margin:0 auto}
+  header{padding:14px 28px}
+  header h1{font-size:20px}
+  main{max-width:1240px;padding:6px 28px 56px}
+  .fab{right:28px;bottom:28px}
+  .greet{column-span:all}
+  #v-home,#v-wallets,#v-stats{column-count:2;column-gap:22px}
+  #v-home>*,#v-wallets>*,#v-stats>*{break-inside:avoid}
+  #v-home>h2,#v-wallets>h2,#v-stats>h2{break-after:avoid}
+  #v-history{max-width:900px;margin:0 auto}
+  #v-set .stg{grid-template-columns:repeat(3,1fr)}
+  #v-set .sl{grid-template-columns:1fr 1fr}
+  #v-set h2.st-title{column-span:all}
+  dialog{margin:auto;width:min(680px,calc(100% - 64px));max-height:90dvh}
+  dialog[open]{animation:pop .25s ease}
+}
+@media (min-width:1280px){
+  :root{--rail:236px}
+  nav{padding:20px 14px;gap:4px}
+  nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 10px;font-size:15px;border-radius:20px}
+  nav button span.pill{width:52px;margin:0}
+  main{padding-inline:40px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  header{padding:6px 20px}
+  header h1{font-size:16px}
+  nav{padding:8px 6px;gap:2px}
+  nav button{font-size:10px;gap:2px;padding:3px 0}
+  nav button span.pill{height:28px;width:48px}
+  main{padding-top:0}
+  .fab{height:46px;padding:0 16px 0 12px;border-radius:16px;bottom:14px;right:18px}
+  dialog{max-height:96dvh}
+}
 </style>
 </head>
 <body>
@@ -2544,7 +2589,7 @@ document.addEventListener('change',async e=>{
   catch(x){UI.toast('Foto tidak bisa dibaca. Coba foto lain.')}
   e.target.value='';
 });
-const APP_VERSION='1.8.0';
+const APP_VERSION='1.9.0';
 Object.assign(XA,{
   'wish-cek'(el){
     const w=Store.d.wish.find(x=>x.id===el.dataset.id);if(!w)return;UI.sheet('afford');
@@ -3957,7 +4002,7 @@ Upd.cmp=function(a,b){
 };
 Upd.avail=function(){return!!this.latest&&this.cmp(this.latest,APP_VERSION)>0&&Store.cfg.updDismiss!==this.latest};
 Store.fix=function(){try{localStorage.setItem(this.K,JSON.stringify(this.d))}catch(e){}return this.load()};
-const SYNC_BLOCK=['token','chat','tgOn','tgIn','tgOff','tgPoll','offset','srvOn','srvUrl','srvKey','srvSeen','srvOcr','gKey','gModel','sync','photoQ','photoDone','drive','driveSeq','schedKey','schedHold','schedLocked','schedQuiet','updDismiss','remSent','repSent','insSent','closeSent','recSent','morSent','syncDirty','devName','insight'];
+const SYNC_BLOCK=['token','chat','tgOn','tgIn','tgOff','tgPoll','offset','srvOn','srvUrl','srvKey','srvSeen','srvOcr','gKey','gModel','sync','photoQ','photoDone','drive','driveSeq','schedKey','schedHold','schedLocked','schedQuiet','updDismiss','remSent','repSent','insSent','closeSent','recSent','morSent','syncDirty','devName','insight','widget'];
 const Sync={
   busy:0,quiet:0,cm:null,
   C(){return Store.cfg.sync||null},
@@ -4400,7 +4445,7 @@ Object.assign(Sheets,{
     return{t:'Widget & Pintasan Android',h:`<p class="hint">Fitur ini hanya ada di APK Android yang dibuat dengan Capacitor (lihat capacitor/README-APK.md).</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip ${nat?'on':''}">${nat?'APK Android':'Bukan APK'}</span><span class="chip ${ok?'on':''}">${ok?'Plugin native aktif':'Plugin native belum terpasang'}</span><span class="chip ${sp?'on':''}">${sp?'Suara (plugin) aktif':'Suara memakai keyboard'}</span></div>
       <b>Widget layar utama</b><p class="hint">Tahan layar utama, pilih Widget, lalu cari raysdompet. Widget menampilkan sisa batas aman hari ini dan tombol Catat, Suara, dan Keranjang. Angkanya diperbarui saat aplikasi dipakai.</p>
-      ${ok?'<button class="btn o rip" data-a="android-widget" style="justify-self:start">Perbarui widget sekarang</button>':''}
+      <button class="btn f rip" data-sheet="widget" style="justify-self:start">Atur isi widget</button> ${ok?'<button class="btn o rip" data-a="android-widget" style="justify-self:start">Perbarui widget sekarang</button>':''}
       <b>Pintasan ikon</b><p class="hint">Tahan ikon aplikasi untuk pintasan Catat transaksi, Catat dengan suara, dan Keranjang belanja.</p>
       <p class="hint">Di web (PWA terpasang), pintasan yang sama muncul saat ikon ditahan di Chrome Android.</p>`};
   }
@@ -4462,6 +4507,67 @@ setTimeout(()=>{const a=new URLSearchParams(location.search).get('a');if(a){Nati
 HELP_ITEMS.push(['Catat dengan suara','Ketuk ikon mikrofon di bagian atas, ucapkan transaksinya (misalnya "makan bakso dua puluh lima ribu gopay"), periksa hasilnya lalu ketuk Catat. Voice note ke bot Telegram juga bisa, dan dibaca oleh Gemini.','voice','Buka input suara']);
 HELP_ITEMS.push(['Notifikasi menjadi transaksi (APK)','Di APK Android, beri akses notifikasi lalu pilih aplikasi dompet atau bank. Notifikasi berisi nominal menjadi saran yang Anda setujui. Di web, Anda bisa menempel teks notifikasi untuk mencoba.','notif','Buka Notifikasi → Transaksi']);
 HELP_ITEMS.push(['Widget dan pintasan Android','Di APK, tambahkan widget raysdompet ke layar utama untuk melihat sisa batas harian dan mencatat cepat. Tahan ikon aplikasi untuk pintasan.','android','Buka Widget & Pintasan']);
+/* ========== Widget Android: isi yang bisa diatur ========== */
+const Widget={
+  PRE:[['tema','Ikuti tema',null],['ungu','Ungu','#6750A4'],['biru','Biru','#1B6EF3'],['hijau','Hijau','#2E7D32'],['merah','Merah muda','#C2185B'],['gelap','Gelap','#1D1B20'],['terang','Terang','#FEF7FF']],
+  cfg(){const c=Store.cfg;if(!c.widget)c.widget={slots:['limit','today',''],btn:{quick:true,voice:true,cart:true},color:'tema',alpha:100};return c.widget},
+  list(){const M=[['limit','Sisa batas harian'],['today','Pengeluaran hari ini'],['total','Total saldo'],['month_out','Pengeluaran bulan ini'],['month_in','Pemasukan bulan ini'],['budget','Anggaran paling mepet'],['bill','Tagihan terdekat'],['goal','Target tabungan'],['piutang','Piutang aktif'],['hutang','Hutang aktif'],['cart','Keranjang belanja']];Store.wallets.forEach(w=>M.push(['w:'+w.id,'Saldo '+w.name]));return M},
+  val(key){
+    const T=todayISO(),ex=Store.d.tx.filter(t=>t.type==='expense'&&!t.adj);
+    if(key==='limit'){let d={};try{d=Daily.calc()}catch(e){}return d.base?{t:'Sisa batas hari ini'+(d.remain<0?' (lewat batas)':''),v:rp(Math.max(0,d.remain))}:{t:'Batas aman harian',v:'Atur anggaran'}}
+    if(key==='today')return{t:'Pengeluaran hari ini',v:rp(ex.filter(t=>t.date===T).reduce((s,t)=>s+t.amount,0))};
+    if(key==='total')return{t:'Total saldo',v:rp(Store.total())};
+    if(key==='month_out')return{t:'Pengeluaran bulan ini',v:rp(Store.flow(Store.month().filter(t=>!t.adj)).out)};
+    if(key==='month_in')return{t:'Pemasukan bulan ini',v:rp(Store.flow(Store.month().filter(t=>!t.adj)).in)};
+    if(key==='budget'){let best=null;for(const c in Store.d.budgets){const lim=Store.d.budgets[c];if(!lim)continue;const sp=Budget.spent(c),p=sp/lim;if(!best||p>best.p)best={c,lim,sp,p}}return best?{t:'Anggaran '+best.c,v:Math.round(best.p*100)+'% · sisa '+rp(Math.max(0,best.lim-best.sp))}:{t:'Anggaran',v:'Belum diatur'}}
+    if(key==='bill'){let b=null;for(const x of Store.d.bills){if(x.paid===monthKey())continue;const d=Rem.days(Rem.due(x));if(!b||d<b.d)b={x,d}}return b?{t:'Tagihan '+b.x.name+' · '+Rem.when(b.d),v:rp(Bills.left(b.x))}:{t:'Tagihan',v:'Tidak ada'}}
+    if(key==='goal'){const g=Store.d.goals.filter(x=>x.saved<x.target).sort((a,b)=>b.saved/b.target-a.saved/a.target)[0];return g?{t:'Target '+g.name,v:Math.round(g.saved/g.target*100)+'% · '+rp(g.saved)}:{t:'Target tabungan',v:'Belum ada'}}
+    if(key==='piutang'||key==='hutang')return{t:key==='piutang'?'Piutang aktif':'Hutang aktif',v:rp(Store.d.debts.filter(x=>x.type===key).reduce((s,x)=>s+x.amount-x.paid,0))};
+    if(key==='cart'){const s=Cart.stats();return{t:'Keranjang belanja',v:s.open.length+' barang · '+rp(s.est)}}
+    if(key.startsWith('w:')){const w=Store.wallet(key.slice(2));return w?{t:w.name,v:rp(Store.balance(w.id))}:null}
+    return null;
+  },
+  rgb(css){try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.fillStyle='#000';x.fillStyle=css;x.fillRect(0,0,1,1);return[...x.getImageData(0,0,1,1).data].slice(0,3)}catch(e){return[103,80,164]}},
+  hex(rgb){return'#'+rgb.map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()},
+  bg(){
+    const c=this.cfg(),p=this.PRE.find(x=>x[0]===c.color);
+    if(p&&p[2])return this.hex(this.rgb(p[2]));
+    const d=document.createElement('div');d.style.color='var(--p)';document.body.appendChild(d);const col=getComputedStyle(d).color;d.remove();return this.hex(this.rgb(col));
+  },
+  fg(bg){const n=parseInt(bg.slice(1),16),l=((n>>16&255)*299+(n>>8&255)*587+(n&255)*114)/1000;return l>150?'#1D1B20':'#FFFFFF'},
+  data(){
+    const c=this.cfg(),L=c.slots.map(k=>k?this.val(k):null),bg=this.bg(),t=new Date(),hm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+    const l1=L[0]||{t:'raysdompet',v:'Buka aplikasi'};
+    return{l1t:l1.t,l1v:l1.v,l2t:L[1]?L[1].t:'',l2v:L[1]?L[1].v:'',l3t:L[2]?L[2].t:'',l3v:L[2]?L[2].v:'',time:'Diperbarui '+hm,bg,fg:this.fg(bg),alpha:Math.round(255*(c.alpha||100)/100),bQuick:c.btn.quick!==false,bVoice:c.btn.voice!==false,bCart:c.btn.cart!==false};
+  },
+  push(){if(Native.ok())Native.widget()}
+};
+Native.widget=async function(){if(!this.ok())return;await this.call('setWidgetData',Widget.data())};
+Object.assign(Sheets,{
+  widget(){
+    const c=Widget.cfg(),d=Widget.data(),M=Widget.list();
+    const sel=i=>`<div class="fld"><label>${i===0?'Baris utama (besar)':'Baris tambahan '+i}</label><select data-wslot="${i}">${i>0?'<option value="">Kosong</option>':''}${M.map(m=>`<option value="${esc(m[0])}" ${c.slots[i]===m[0]?'selected':''}>${esc(m[1])}</option>`).join('')}</select></div>`;
+    const rgb=Widget.rgb(d.bg),a=(c.alpha||100)/100,row=(t,v)=>t||v?`<div class="r"><span>${esc(t)}</span><b>${esc(v)}</b></div>`:'';
+    const btn=(k,l)=>`<span>${c.btn[k]!==false?l:''}</span>`;
+    const bs=[['quick','+ Catat'],['voice','Suara'],['cart','Keranjang']].filter(b=>c.btn[b[0]]!==false).map(b=>`<span>${b[1]}</span>`).join('');
+    return{t:'Isi Widget',h:`<p class="hint">Pilih apa yang tampil di widget layar utama Android. Pengaturan ini berlaku untuk semua widget raysdompet di perangkat ini. Pratinjau di bawah menunjukkan tampilannya.</p>
+      <div class="wpv" style="background:rgba(${rgb.join(',')},${a});color:${d.fg}"><small>${esc(d.l1t)}</small><div class="l1">${esc(d.l1v)}</div>${row(d.l2t,d.l2v)}${row(d.l3t,d.l3v)}<small style="font-size:10px;opacity:.7">${esc(d.time)}</small>${bs?`<div class="wb">${bs}</div>`:''}</div>
+      ${sel(0)}${sel(1)}${sel(2)}
+      <div class="fld"><label>Tombol di widget</label><div style="display:flex;gap:8px;flex-wrap:wrap">${[['quick','Catat'],['voice','Suara'],['cart','Keranjang']].map(b=>`<label class="chip rip ${c.btn[b[0]]!==false?'on':''}" style="padding:0 14px"><input type="checkbox" data-wbtn="${b[0]}" ${c.btn[b[0]]!==false?'checked':''} hidden>${b[1]}</label>`).join('')}</div></div>
+      <div class="fld"><label>Warna</label><div class="wsw">${Widget.PRE.map(p=>`<button data-a="wg-color" data-v="${p[0]}" class="${c.color===p[0]?'on':''}" style="background:${p[2]||'conic-gradient(#6750A4,#1B6EF3,#2E7D32,#C2185B,#6750A4)'}" aria-label="${p[1]}" title="${p[1]}"></button>`).join('')}</div></div>
+      <div class="fld"><label>Kepekatan</label><div class="chips">${[100,80,60].map(v=>`<button class="chip rip ${(c.alpha||100)===v?'on':''}" data-a="wg-alpha" data-v="${v}">${v===100?'Solid':v+'%'}</button>`).join('')}</div></div>
+      ${Native.ok()?'<button class="btn f rip" data-a="android-widget" style="justify-self:start">Perbarui widget sekarang</button>':'<p class="hint">Widget hanya ada di APK Android. Pengaturan ini disimpan dan dipakai begitu APK terpasang.</p>'}`};
+  }
+});
+Object.assign(XA,{
+  'wg-color'(el){Widget.cfg().color=el.dataset.v;Store.save();Widget.push();UI.sheet('widget')},
+  'wg-alpha'(el){Widget.cfg().alpha=+el.dataset.v;Store.save();Widget.push();UI.sheet('widget')}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t||!t.dataset)return;
+  if(t.dataset.wslot!==undefined){const c=Widget.cfg();c.slots[+t.dataset.wslot]=t.value;Store.save();Widget.push();UI.sheet('widget')}
+  else if(t.dataset.wbtn){Widget.cfg().btn[t.dataset.wbtn]=t.checked;Store.save();Widget.push();UI.sheet('widget')}
+});
 /* ========== Mulai ========== */
 Store.load();applyCats();Theme.apply();UI.render();Recurring.run();Inbox.start();PWA.init();Rem.check();setInterval(()=>Rem.check(),36e5);Lock.init();Report.auto();setTimeout(()=>Insights.run(),1500);setInterval(()=>{Report.auto();Insights.run()},36e5);
 

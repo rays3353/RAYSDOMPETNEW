@@ -20,15 +20,20 @@ public class RaysPlugin extends Plugin {
         return getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** Menyimpan angka untuk widget lalu menyegarkannya. */
+    /** Menyimpan isi, warna, dan tombol widget (diatur dari aplikasi) lalu menyegarkannya. */
     @PluginMethod
     public void setWidgetData(PluginCall call) {
-        sp().edit()
-            .putString("w_title", call.getString("title", "Batas aman harian"))
-            .putString("w_limit", call.getString("limit", "-"))
-            .putString("w_spent", call.getString("spent", ""))
-            .putString("w_time", call.getString("time", ""))
-            .apply();
+        SharedPreferences.Editor e = sp().edit();
+        String[] keys = {"l1t", "l1v", "l2t", "l2v", "l3t", "l3v", "time", "bg", "fg"};
+        for (String k : keys) {
+            e.putString("w_" + k, call.getString(k, ""));
+        }
+        Integer alpha = call.getInt("alpha", 255);
+        e.putInt("w_alpha", alpha == null ? 255 : alpha);
+        e.putBoolean("w_bQuick", call.getBoolean("bQuick", true));
+        e.putBoolean("w_bVoice", call.getBoolean("bVoice", true));
+        e.putBoolean("w_bCart", call.getBoolean("bCart", true));
+        e.apply();
         QuickWidget.refresh(getContext());
         call.resolve();
     }

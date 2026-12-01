@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0
+- **Tampilan layar lebar dan miring** (desktop, tablet, HP landscape): navigasi pindah ke sisi kiri (ikon saja di layar sedang, dengan label di layar besar), Beranda, Dompet, dan Analitik tampil dua kolom, Pengaturan tiga kolom ubin, dan lembar (dialog) muncul sebagai jendela di tengah. Di HP miring, header dan tombol Transaksi dipadatkan agar ruang isi lebih luas.
+- **Isi widget Android bisa diatur**: pilih sampai tiga baris dari 11 jenis (sisa batas harian, pengeluaran hari ini atau bulan ini, pemasukan bulan ini, total saldo, anggaran paling mepet, tagihan terdekat, target tabungan, piutang, hutang, keranjang) atau saldo dompet tertentu. Warna, kepekatan, dan tombol (Catat, Suara, Keranjang) juga bisa dipilih, lengkap dengan pratinjau. Buka Pengaturan, Widget & Pintasan Android, Atur isi widget.
+- Perbaikan: halaman di HP tegak tidak lagi bisa tergeser 1 piksel ke samping.
+
 ## 1.8.0
 - **Input suara**: ikon mikrofon di header. Ucapan "makan bakso dua puluh lima ribu gopay" dibaca (termasuk angka berbentuk kata), ditampilkan untuk diperiksa, lalu dicatat. Juga "keranjang susu 25 ribu" untuk keranjang belanja.
 - **Voice note Telegram**: dikirim ke Gemini untuk ditranskripsi, lalu diproses seperti pesan teks. Berlaku di Worker (server 24 jam) dan di mode polling aplikasi. Butuh `server/worker.js` terbaru.

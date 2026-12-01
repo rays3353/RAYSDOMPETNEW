@@ -27,7 +27,7 @@ npm run open
 ```
 Skrip `native` menyalin kode Java dan sumber daya dari `capacitor/native/`, mendaftarkan plugin `RaysNative` di `MainActivity`, dan menambahkan receiver widget, layanan notifikasi, pintasan, serta izin ke `AndroidManifest.xml`.
 
-**Widget**: tahan layar utama, pilih Widget, cari raysdompet. Menampilkan sisa batas aman hari ini dan tombol Catat, Suara, Keranjang. Angkanya diperbarui saat aplikasi dipakai (bukan dari server).
+**Widget**: tahan layar utama, pilih Widget, cari raysdompet. Isinya bisa diatur di aplikasi: Pengaturan, Widget & Pintasan Android, **Atur isi widget** (tiga baris dari berbagai jenis data, warna, kepekatan, dan tombol Catat, Suara, Keranjang). Pengaturan berlaku untuk semua widget raysdompet di perangkat itu. Angkanya diperbarui saat aplikasi dipakai (bukan dari server), dan jam pembaruannya ditampilkan.
 
 **Pintasan ikon**: tahan ikon aplikasi untuk Catat transaksi, Catat dengan suara, dan Keranjang belanja.
 
