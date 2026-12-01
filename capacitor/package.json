@@ -1,0 +1,11 @@
+{
+  "name": "raysdompet-apk",
+  "private": true,
+  "version": "1.8.0",
+  "scripts": {
+    "build:www": "node scripts/copy-www.js",
+    "native": "node scripts/install-native.js",
+    "sync": "npm run build:www && npx cap sync android",
+    "open": "npx cap open android"
+  }
+}

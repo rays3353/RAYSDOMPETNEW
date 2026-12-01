@@ -1,12 +1,12 @@
 # Membuat APK dengan Capacitor
 
-APK ini membungkus aplikasi web di WebView Android. Penyimpanannya **terpisah** dari browser, jadi data web dan APK tidak otomatis sama.
-Pakai fitur **Pengaturan > Sinkron Perangkat** untuk menyambungkannya (butuh Worker versi 1.6.8 atau lebih baru).
+APK membungkus aplikasi web di WebView Android. Penyimpanannya **terpisah** dari browser, jadi data web dan APK tidak otomatis sama.
+Pakai **Pengaturan > Sinkron Perangkat** untuk menyambungkannya (butuh Worker versi 1.6.8 atau lebih baru).
 
 ## Persiapan
-- Node.js LTS, Android Studio (dengan Android SDK), dan JDK yang dibawa Android Studio.
+- Node.js LTS, Android Studio (dengan Android SDK), dan JDK bawaan Android Studio.
 
-## Langkah
+## Langkah dasar
 ```bash
 cd capacitor
 npm install @capacitor/core @capacitor/cli @capacitor/android
@@ -17,21 +17,38 @@ npm run open        # membuka Android Studio
 Di Android Studio: **Build > Build Bundle(s) / APK(s) > Build APK(s)**. Untuk dibagikan, buat APK bertanda tangan
 (**Build > Generate Signed Bundle / APK**) dan simpan berkas keystore baik-baik.
 
-## Izin (android/app/src/main/AndroidManifest.xml)
-Tambahkan di dalam `<manifest>`:
-```xml
-<uses-permission android:name="android.permission.INTERNET" />
-<uses-permission android:name="android.permission.CAMERA" />
-<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+## Fitur native: widget, pintasan, pembaca notifikasi, suara (versi 1.8.0)
+Jalankan sekali setelah `npx cap add android` (aman diulang):
+```bash
+npm install @capacitor-community/speech-recognition   # input suara di APK (opsional tapi disarankan)
+npm run native      # memasang widget, pintasan ikon, pembaca notifikasi, dan izin ke proyek Android
+npm run sync
+npm run open
 ```
+Skrip `native` menyalin kode Java dan sumber daya dari `capacitor/native/`, mendaftarkan plugin `RaysNative` di `MainActivity`, dan menambahkan receiver widget, layanan notifikasi, pintasan, serta izin ke `AndroidManifest.xml`.
+
+**Widget**: tahan layar utama, pilih Widget, cari raysdompet. Menampilkan sisa batas aman hari ini dan tombol Catat, Suara, Keranjang. Angkanya diperbarui saat aplikasi dipakai (bukan dari server).
+
+**Pintasan ikon**: tahan ikon aplikasi untuk Catat transaksi, Catat dengan suara, dan Keranjang belanja.
+
+**Notifikasi menjadi saran transaksi**:
+1. Buka aplikasi, Pengaturan, **Notifikasi → Transaksi**, ketuk **Buka pengaturan akses**, lalu nyalakan raysdompet.
+2. Pilih aplikasi dompet atau bank yang dibaca. Daftar paketnya tebakan, jadi jalankan **Mode belajar 10 menit** untuk menemukan nama paket yang sebenarnya, lalu **Muat yang terdeteksi**.
+3. Notifikasi yang memuat nominal Rp menjadi saran yang Anda setujui. Notifikasi berisi OTP, kode, atau kata sandi diabaikan.
+- **Android 13 ke atas, APK di luar Play Store**: bila toggle akses abu-abu, buka Info aplikasi raysdompet, ketuk menu ⋮, pilih "Izinkan setelan terbatas", lalu ulangi langkah 1.
+- **ColorOS, MIUI, dan ROM sejenis** sering mematikan layanan latar. Izinkan Autostart dan matikan penghemat baterai untuk raysdompet agar pembaca notifikasi tetap hidup.
+- Nama aplikasi bisa tampil sebagai nama paket di Android 11 ke atas. Itu tidak mengganggu.
+
+Kode native ini belum pernah dikompilasi oleh pembuatnya. Jika Android Studio menampilkan error, salin pesan lengkapnya untuk diperbaiki.
+
+## Izin yang dipakai
+`INTERNET`, `CAMERA` (foto struk dan bukti), `RECORD_AUDIO` (suara), `ACCESS_COARSE_LOCATION` dan `ACCESS_FINE_LOCATION` (Mode Harian menurut lokasi). Akses notifikasi diberikan sendiri oleh Anda di pengaturan sistem.
 
 ## Dua cara memuat aplikasi
-1. **Dibundel (bawaan, `webDir: www`)**: jalan offline, tapi memperbarui aplikasi berarti membuat APK baru. Aplikasi akan menampilkan "Buka web" saat ada versi baru.
+1. **Dibundel (bawaan, `webDir: www`)**: jalan offline, tapi memperbarui aplikasi berarti membuat APK baru. Aplikasi menampilkan "Buka web" saat ada versi baru.
 2. **Memuat situs langsung**: tambahkan `"url": "https://raysdompet.vercel.app"` di bagian `server` pada `capacitor.config.json`. Selalu versi terbaru, tapi butuh internet.
 
 ## Keterbatasan WebView
-- **Notifikasi browser** (Web Notification) tidak tersedia di WebView Android. Pengingat tetap tampil di dalam aplikasi dan lewat Telegram. Untuk notifikasi sistem, tambahkan plugin `@capacitor/local-notifications`.
-- **Lokasi** (Mode Harian menurut lokasi) butuh izin lokasi saat dijalankan. Jika prompt tidak muncul, tambahkan plugin `@capacitor/geolocation`.
-- **Kamera/galeri** untuk scan struk dan bukti memakai pemilih berkas bawaan dan butuh izin kamera di atas.
-- Pilih tombol kembali Android: aplikasi menutup lembar dan dialog seperti di browser.
+- **Notifikasi browser** (Web Notification) tidak tersedia di WebView. Pengingat tetap tampil di aplikasi dan lewat Telegram. Untuk notifikasi sistem, tambahkan `@capacitor/local-notifications`.
+- **Lokasi** butuh izin saat dijalankan. Jika prompt tidak muncul, tambahkan `@capacitor/geolocation`.
+- **Suara**: tanpa plugin speech-recognition, pakai ikon mikrofon di keyboard HP pada kolom teks.

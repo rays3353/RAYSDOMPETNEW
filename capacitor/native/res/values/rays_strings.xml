@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rays_widget_desc">Sisa batas harian dan catat cepat</string>
+    <string name="sc_quick">Catat</string>
+    <string name="sc_quick_long">Catat transaksi</string>
+    <string name="sc_voice">Suara</string>
+    <string name="sc_voice_long">Catat dengan suara</string>
+    <string name="sc_cart">Keranjang</string>
+    <string name="sc_cart_long">Keranjang belanja</string>
+</resources>

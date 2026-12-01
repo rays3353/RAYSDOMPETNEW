@@ -305,11 +305,13 @@ body[data-view=set] .fab{display:none}
 .ci .m{flex:1;min-width:0;cursor:pointer}.ci .m b{display:block;font-size:16px}.ci .m small{display:block;color:var(--var);font-size:12.5px;line-height:1.35}
 .ci .cp{font-size:15px;white-space:nowrap}
 .ci.done .m b{text-decoration:line-through;opacity:.55}.ci.done{opacity:.8}
+@media(max-width:380px){header .ib{width:34px;height:34px}}
 </style>
 </head>
 <body>
 <header>
   <h1>raysdompet x claude</h1>
+  <button class="ib rip" id="bMic" aria-label="Catat dengan suara"><span class="ms">mic</span></button>
   <button class="ib rip" id="bEye" aria-label="Mode privasi"><span class="ms" id="icEye">visibility</span></button>
   <button class="ib rip" id="bWa" aria-label="Bagikan laporan ke WhatsApp"><span class="ms">share</span></button>
   <button class="ib rip" id="bTheme" aria-label="Ganti tema"><span class="ms" id="icTheme">dark_mode</span></button>
@@ -470,7 +472,7 @@ const Store={
       {id:'w2',name:'Bank BCA',icon:'account_balance',bal0:2500000},
       {id:'w3',name:'GoPay',icon:'smartphone',bal0:150000}],
       tx:[],cfg:{token:'',chat:'',tgOn:true,wa:'',hue:265,dark:null}};
-    const d=this.d;d.budgets=d.budgets||{};d.goals=d.goals||[];d.rec=d.rec||[];d.cfg.tgOff=d.cfg.tgOff||0;d.debts=d.debts||[];d.bills=d.bills||[];d.wish=d.wish||[];d.cats=d.cats||[];d.rules=d.rules||[];d.proofInbox=d.proofInbox||[];d.cart=d.cart||[];d.people=d.people||[];d.deps=d.deps||[];d.split=d.split||{partner:'',pct:50,items:[],gen:{}};d.billsDone=d.billsDone||[];d.cfg.remSent=d.cfg.remSent||{};
+    const d=this.d;d.budgets=d.budgets||{};d.goals=d.goals||[];d.rec=d.rec||[];d.cfg.tgOff=d.cfg.tgOff||0;d.debts=d.debts||[];d.bills=d.bills||[];d.wish=d.wish||[];d.cats=d.cats||[];d.rules=d.rules||[];d.proofInbox=d.proofInbox||[];d.cart=d.cart||[];d.notifInbox=d.notifInbox||[];d.people=d.people||[];d.deps=d.deps||[];d.split=d.split||{partner:'',pct:50,items:[],gen:{}};d.billsDone=d.billsDone||[];d.cfg.remSent=d.cfg.remSent||{};
     return this;
   },
   save(){try{localStorage.setItem(this.K,JSON.stringify(this.d))}catch(e){UI.toast('Gagal menyimpan: penyimpanan penuh')}},
@@ -612,7 +614,7 @@ const Inbox={
       const r=await(await fetch(`https://api.telegram.org/bot${encodeURIComponent(c.token)}/getUpdates?timeout=0&offset=${c.tgOff+1}`)).json();
       if(!r.ok){const ec=r.error_code;if(ec===409&&!this.w409){this.w409=1;UI.toast('Webhook Telegram masih aktif. Buka Pengaturan → Bot Server 24 Jam lalu Hubungkan, atau Putuskan.')}else if(ec===401&&!this.w401){this.w401=1;UI.toast('Token bot Telegram ditolak (salah atau dicabut).')}throw 0}
       if(r.result.length){c.tgOff=r.result[r.result.length-1].update_id;Store.save();fetch(`https://api.telegram.org/bot${encodeURIComponent(c.token)}/getUpdates?timeout=0&limit=1&offset=${c.tgOff+1}`).catch(()=>{})}
-      for(const u of r.result){if(u.callback_query){await TGBtn.handle(u.callback_query);continue}const m=u.message;if(m&&String(m.chat.id)===String(c.chat)){if(m.text)await this.handle(m.text);else if(m.photo||(m.document&&/^image\//.test(m.document.mime_type||'')))await this.handlePhoto(m)}}
+      for(const u of r.result){if(u.callback_query){await TGBtn.handle(u.callback_query);continue}const m=u.message;if(m&&String(m.chat.id)===String(c.chat)){if(m.text)await this.handle(m.text);else if(m.voice||m.audio)await Voice.tgVoice(m);else if(m.photo||(m.document&&/^image\//.test(m.document.mime_type||'')))await this.handlePhoto(m)}}
       if(r.result.length)Store.save();
     }catch(e){}
     this.busy=false;
@@ -2542,7 +2544,7 @@ document.addEventListener('change',async e=>{
   catch(x){UI.toast('Foto tidak bisa dibaca. Coba foto lain.')}
   e.target.value='';
 });
-const APP_VERSION='1.7.0';
+const APP_VERSION='1.8.0';
 Object.assign(XA,{
   'wish-cek'(el){
     const w=Store.d.wish.find(x=>x.id===el.dataset.id);if(!w)return;UI.sheet('afford');
@@ -3877,7 +3879,7 @@ const SETMAP={
   groups:[
     ['Dompet & Keuangan',['sheet:cart','sheet:debt','sheet:bill','sheet:goal','sheet:wish','sheet:cat','sheet:fee','sheet:fund','sheet:best','sheet:recon','sheet:match','sheet:people','sheet:split','sheet:deps','sheet:kurs','sheet:homeview','sheet:multi']],
     ['Otomatis & AI',['sheet:rules','sheet:ai','sheet:afford','sheet:tidy','sheet:tone','sheet:score','sheet:game','sheet:wrap','sheet:card']],
-    ['Server & Integrasi',['sheet:srv','sheet:sync','sheet:customtheme']],
+    ['Server & Integrasi',['sheet:srv','sheet:sync','sheet:notif','sheet:android','sheet:customtheme']],
     ['Data & Keamanan',['act:bjson','act:bimp','act:bcsv','sheet:health']],
     ['Tentang',['sheet:help','upd','sheet:about','act:theme']]
   ]
@@ -3892,7 +3894,7 @@ const SETMAP={
     R[k]={t:(el.querySelector('b')||{}).textContent||'',s:(el.querySelector('small')||{}).textContent||'',i:ic?ic.textContent:'apps',attr:el.dataset.sheet?`data-sheet="${el.dataset.sheet}"`:`data-act="${el.dataset.act}"`};
   });
   const c=Store.cfg,cur=Sched.current(),T=Themes.LIST[c.themeStyle||'material'],used=new Set(['sheet:profile']);
-  R['sheet:about']={t:'Tentang',s:'Versi, tautan, dan proyek',i:'info',attr:'data-sheet="about"'};R['sheet:cart']={t:'Keranjang Belanja',s:Cart.sub(),i:'shopping_cart',attr:'data-sheet="cart"'};R['sheet:sync']={t:'Sinkron Perangkat',s:Sync.ok()?'Aktif · '+Sync.plat():'Hubungkan web dan APK',i:'sync',attr:'data-sheet="sync"'};
+  R['sheet:about']={t:'Tentang',s:'Versi, tautan, dan proyek',i:'info',attr:'data-sheet="about"'};R['sheet:notif']={t:'Notifikasi → Transaksi',s:NotifTx.sub(),i:'notifications_active',attr:'data-sheet="notif"'};R['sheet:android']={t:'Widget & Pintasan Android',s:Sync.native()?'Aktif di APK ini':'Khusus APK Android',i:'widgets',attr:'data-sheet="android"'};R['sheet:cart']={t:'Keranjang Belanja',s:Cart.sub(),i:'shopping_cart',attr:'data-sheet="cart"'};R['sheet:sync']={t:'Sinkron Perangkat',s:Sync.ok()?'Aktif · '+Sync.plat():'Hubungkan web dan APK',i:'sync',attr:'data-sheet="sync"'};
   const av=c.avatarImg?`<img src="${c.avatarImg}" alt="">`:esc(c.avatar||'🙂');
   const banner=c.avatarImg?`background-image:linear-gradient(135deg,color-mix(in srgb,var(--p) 55%,transparent),transparent),url(${c.avatarImg})`:'';
   const prof=`<div class="stp"><div class="stb" style="${banner}"></div><span class="stav"><span class="i">${av}</span></span><button class="stk rip" data-sheet="profile">Kelola profil <span class="ms">arrow_forward</span></button><div class="stn"><b>${esc(c.name||'Pengguna')}</b><small>${esc((cur?'Mode '+cur.name+' · ':'')+T.n)}</small></div></div>`;
@@ -3955,7 +3957,7 @@ Upd.cmp=function(a,b){
 };
 Upd.avail=function(){return!!this.latest&&this.cmp(this.latest,APP_VERSION)>0&&Store.cfg.updDismiss!==this.latest};
 Store.fix=function(){try{localStorage.setItem(this.K,JSON.stringify(this.d))}catch(e){}return this.load()};
-const SYNC_BLOCK=['token','chat','tgOn','tgIn','tgOff','tgPoll','offset','srvOn','srvUrl','srvKey','srvSeen','srvOcr','gKey','gModel','sync','photoQ','photoDone','drive','driveSeq','schedKey','schedHold','schedLocked','schedQuiet','updDismiss','remSent','repSent','insSent','closeSent','recSent','morSent','syncDirty','devName'];
+const SYNC_BLOCK=['token','chat','tgOn','tgIn','tgOff','tgPoll','offset','srvOn','srvUrl','srvKey','srvSeen','srvOcr','gKey','gModel','sync','photoQ','photoDone','drive','driveSeq','schedKey','schedHold','schedLocked','schedQuiet','updDismiss','remSent','repSent','insSent','closeSent','recSent','morSent','syncDirty','devName','insight'];
 const Sync={
   busy:0,quiet:0,cm:null,
   C(){return Store.cfg.sync||null},
@@ -3975,7 +3977,7 @@ const Sync={
   },
   async enc(obj){const{key}=await this.K(),iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return this.b64(iv)+'.'+this.b64(ct)},
   async dec(blob){const{key}=await this.K(),[a,b]=String(blob).split('.');try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:this.unb64(a)},key,this.unb64(b))))}catch(e){throw new Error('Gagal membuka data: kata sandi hubung berbeda atau data rusak')}},
-  payload(){const d=JSON.parse(JSON.stringify(Store.d));SYNC_BLOCK.forEach(k=>delete d.cfg[k]);return{v:1,at:Date.now(),dev:this.dev(),d}},
+  payload(){const d=JSON.parse(JSON.stringify(Store.d));SYNC_BLOCK.forEach(k=>delete d.cfg[k]);delete d.notifInbox;if(d.cfg.feeDone&&!Object.keys(d.cfg.feeDone).length)delete d.cfg.feeDone;return{v:1,at:Date.now(),dev:this.dev(),d}},
   hash(){const p=this.payload();delete p.at;delete p.dev;const s=JSON.stringify(p);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h},
   async call(method,body){
     const c=this.C(),{room}=await this.K();
@@ -3987,13 +3989,13 @@ const Sync={
   save(){this.quiet=1;try{Store.save()}finally{this.quiet=0}},
   apply(p){
     const keep={};SYNC_BLOCK.forEach(k=>{if(k in Store.cfg)keep[k]=Store.cfg[k]});
-    Store.d=p.d;Store.d.cfg=Object.assign({},p.d.cfg,keep);Store.fix();applyCats();Store.tx.forEach(t=>Proc.seen.add(t.id));
+    const ni=Store.d.notifInbox;Store.d=p.d;Store.d.cfg=Object.assign({},p.d.cfg,keep);Store.d.notifInbox=ni||[];Store.fix();applyCats();Store.tx.forEach(t=>Proc.seen.add(t.id));
     Theme.apply();try{Priv.apply&&Priv.apply()}catch(e){}
   },
   merge(p){
     const L=Store.d,Rm=p.d,key=o=>o&&typeof o==='object'?(o.id!==undefined?'i'+o.id:o.name!==undefined?'n'+(o.type||'')+o.name:JSON.stringify(o)):String(o);
     for(const k in Rm){
-      if(k==='cfg')continue;const a=Rm[k];
+      if(k==='cfg'||k==='notifInbox')continue;const a=Rm[k];
       if(Array.isArray(a)){L[k]=Array.isArray(L[k])?L[k]:[];const have=new Set(L[k].map(key));a.forEach(o=>{if(!have.has(key(o))){L[k].push(o);have.add(key(o))}})}
       else if(a&&typeof a==='object')L[k]=Object.assign({},a,L[k]||{});
       else if(L[k]===undefined)L[k]=a;
@@ -4208,6 +4210,258 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.name==='cart_w')
   if(hero&&S.open.length)hero.insertAdjacentHTML('afterend',`<button class="remind rip" data-sheet="cart" style="width:100%;text-align:left"><b>🛒 Keranjang belanja</b><span>${S.open.length} belum dibeli · perkiraan ${rp(S.est)}</span></button>`);
 }}
 HELP_ITEMS.push(['Keranjang belanja','Tulis barang beserta harga (contoh "susu 25rb" atau "2x telur 28rb"), lalu centang saat dibeli. Pengeluaran langsung tercatat dan saldo dompet terpotong. Hapus centang untuk membatalkan.','cart','Buka Keranjang Belanja']);
+/* ========== Input suara (web, APK, Telegram) ========== */
+const NUMW={nol:0,satu:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,delapan:8,sembilan:9};
+const NUMX=new Set(['sepuluh','sebelas','belas','puluh','seratus','ratus','seribu','ribu','sejuta','juta','semiliar','miliar','setengah']);
+const VOICE_PROMPT='Dengarkan rekaman suara berbahasa Indonesia ini tentang pencatatan keuangan. Tulis ulang ucapannya apa adanya. Tulis angka sebagai angka (contoh: "dua puluh lima ribu" menjadi "25000"). Balas JSON saja: {"transkrip":"..."}. Jika tidak ada ucapan yang jelas, isi transkrip dengan string kosong.';
+const Voice={
+  txt:'',on:false,
+  isN(t){return t in NUMW||NUMX.has(t)},
+  calc(run){
+    let total=0,cur=0,last=0;
+    for(const t of run){
+      if(t in NUMW){cur+=NUMW[t];last=NUMW[t]}
+      else if(t==='sepuluh'){cur+=10;last=0}
+      else if(t==='sebelas'){cur+=11;last=0}
+      else if(t==='belas'){cur+=10;last=0}
+      else if(t==='puluh'){cur=cur-last+(last||1)*10;last=0}
+      else if(t==='seratus'){cur+=100;last=0}
+      else if(t==='ratus'){cur=cur-last+(last||1)*100;last=0}
+      else if(t==='seribu'){total+=1000;last=0}
+      else if(t==='ribu'){total+=(cur||1)*1e3;cur=0;last=0}
+      else if(t==='sejuta'){total+=1e6;last=0}
+      else if(t==='juta'){total+=(cur||1)*1e6;cur=0;last=0}
+      else if(t==='semiliar'){total+=1e9;last=0}
+      else if(t==='miliar'){total+=(cur||1)*1e9;cur=0;last=0}
+      else if(t==='setengah'){cur+=.5;last=0}
+    }
+    return Math.round(total+cur);
+  },
+  w2n(s){
+    const toks=String(s).split(/\s+/).filter(Boolean),out=[];let run=[],prevDigit=false;
+    const flush=()=>{if(run.length){out.push(String(this.calc(run)));run=[];prevDigit=false}};
+    for(const w of toks){
+      const t=w.toLowerCase().replace(/[.,!?]+$/,'');
+      const afterDigits=!run.length&&/^\d[\d.,]*$/.test(out[out.length-1]||'')&&(t==='ribu'||t==='juta'||t==='miliar');
+      if(this.isN(t)&&!afterDigits){const dig=t in NUMW;if(dig&&prevDigit)flush();run.push(t);prevDigit=dig}
+      else{flush();out.push(w)}
+    }
+    flush();return out.join(' ');
+  },
+  norm(s){
+    let t=this.w2n(String(s||'').trim().replace(/\bgajian\b/gi,'gaji'));
+    t=t.replace(/\brupiah\b/gi,'').replace(/(\d)\s+(ribu|rb)\b/gi,'$1rb').replace(/(\d)\s+(juta|jt)\b/gi,'$1jt').replace(/(\d)\s+k\b/gi,'$1k').replace(/\s+/g,' ').trim();
+    return t;
+  },
+  parse(text){
+    const n=this.norm(text),m=n.match(/^(?:tambah(?:kan)?\s+)?(?:ke\s+)?keranjang\s+(.+)$/i);
+    if(m)return{kind:'cart',n:Cart.parse(m[1]),text:n,rest:m[1]};
+    let tx=null;try{tx=Parse.run(n)}catch(e){}
+    return tx?{kind:'tx',tx,text:n}:{kind:'none',text:n};
+  },
+  prevHtml(){
+    const t=this.txt.trim();if(!t)return'';
+    const p=this.parse(t);
+    if(p.kind==='cart')return`<div class="gc" style="margin:0"><b>🛒 Tambah ke keranjang</b><br>${esc(p.n.name)}${p.n.price?' · '+rp(p.n.price):''}${p.n.qty>1?' × '+p.n.qty:''}</div><button class="btn f rip" data-a="voice-ok" style="margin-top:8px">Tambah</button>`;
+    if(p.kind==='tx'){const x=p.tx,w=Store.wallet(x.wallet);return`<div class="gc" style="margin:0"><div class="top"><b>${x.type==='income'?'Pemasukan':x.type==='transfer'?'Transfer':'Pengeluaran'}</b><b>${rp(x.amount)}</b></div><small style="color:var(--var)">${esc(x.cat||'')} · ${esc(w?w.name:'-')}${x.note?' · '+esc(x.note):''}</small></div><button class="btn f rip" data-a="voice-ok" style="margin-top:8px">Catat</button>`}
+    return`<small class="hint">Belum bisa membaca nominalnya. Sebutkan jumlahnya, misalnya "dua puluh lima ribu". Terbaca: ${esc(p.text)}</small>`;
+  },
+  open(auto){this.txt='';UI.sheet('voice');if(auto)setTimeout(()=>this.rec(),350)},
+  set(t){this.txt=t;const el=$('#shB [name=vc_t]');if(el)el.value=t;const p=$('#vcPrev');if(p)p.innerHTML=this.prevHtml()},
+  fallback(){UI.toast('Input suara tidak tersedia di sini. Ketuk ikon mikrofon di keyboard lalu bicara.');const el=$('#shB [name=vc_t]');if(el)el.focus()},
+  async rec(){
+    if(Sync.native()){
+      const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SpeechRecognition;
+      if(P){try{if(P.requestPermissions)await P.requestPermissions();const r=await P.start({language:'id-ID',maxResults:1,prompt:'Ucapkan transaksi',partialResults:false,popup:true});const t=(r&&r.matches&&r.matches[0])||'';if(t)this.set(t);return}catch(e){}}
+      return this.fallback();
+    }
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return this.fallback();
+    if(this.on&&this._r){try{this._r.stop()}catch(e){}return}
+    const r=new SR();this._r=r;r.lang='id-ID';r.interimResults=true;r.maxAlternatives=1;r.continuous=false;
+    r.onresult=e=>{let s='';for(const x of e.results)s+=x[0].transcript;this.set(s)};
+    r.onerror=e=>UI.toast('Suara gagal: '+(e.error==='not-allowed'?'izin mikrofon ditolak':e.error));
+    r.onend=()=>{this.on=false;const b=$('#vcRec');if(b)b.lastChild.textContent=' Bicara'};
+    try{r.start();this.on=true;const b=$('#vcRec');if(b)b.lastChild.textContent=' Berhenti'}catch(e){this.fallback()}
+  },
+  async transcribe(b64,mime){
+    const c=Store.cfg;
+    const r=await Receipt.net(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.gModel||'gemini-3.5-flash')}:generateContent?key=${encodeURIComponent(c.gKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{inlineData:{mimeType:mime,data:b64}},{text:VOICE_PROMPT}]}],generationConfig:{temperature:0,responseMimeType:'application/json'}})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);
+    const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('').replace(/```json|```/g,'').trim();
+    try{return String(JSON.parse(t).transkrip||'').trim()}catch(e){return t}
+  },
+  async tgVoice(m){
+    const c=Store.cfg,f=m.voice||m.audio;
+    if(!c.gKey)return Telegram.send('🔑 API key Gemini belum diisi di Pengaturan aplikasi.');
+    if(!f||(f.duration||0)>90||(f.file_size||0)>4e6)return Telegram.send('Rekaman terlalu panjang. Kirim voice note di bawah 1 menit.');
+    try{
+      const g=await fetch(`https://api.telegram.org/bot${c.token}/getFile?file_id=${encodeURIComponent(f.file_id)}`).then(x=>x.json());
+      if(!g.ok)throw new Error(g.description||'getFile gagal');
+      const bin=await fetch(`https://api.telegram.org/file/bot${c.token}/${g.result.file_path}`).then(x=>x.arrayBuffer());
+      const text=await this.transcribe(Sync.b64(bin),f.mime_type||'audio/ogg');
+      if(!text)return Telegram.send('🎤 Suaranya kurang jelas. Coba rekam ulang.');
+      await Telegram.send('🎤 Terdengar: <i>'+esc(text)+'</i>');
+      await Inbox.handle(text);
+    }catch(e){await Telegram.send('⚠️ Gagal membaca suara: '+esc(e.message))}
+  }
+};
+Object.assign(Sheets,{
+  voice(){
+    return{t:'Catat dengan suara',h:`<p class="hint">Ketuk Bicara lalu ucapkan transaksinya, misalnya "makan bakso dua puluh lima ribu pakai gopay". Teksnya bisa diubah sebelum dicatat. Mikrofon di keyboard HP juga bisa dipakai.</p>
+      <div class="fld"><label>Ucapan atau ketikan</label><textarea name="vc_t" rows="2" placeholder="makan bakso dua puluh lima ribu gopay">${esc(Voice.txt)}</textarea></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn f rip" data-a="voice-rec" id="vcRec"><span class="ms">mic</span> Bicara</button><button class="btn o rip" data-a="voice-clear">Hapus</button></div>
+      <div id="vcPrev">${Voice.prevHtml()}</div>
+      <p class="hint">Perintah lain: "keranjang susu 25 ribu" menambah ke keranjang belanja.</p>`};
+  }
+});
+Object.assign(XA,{
+  'voice-rec'(){Voice.rec()},
+  'voice-clear'(){Voice.set('')},
+  'voice-ok'(){
+    const p=Voice.parse(Voice.txt);
+    if(p.kind==='cart'){Cart.add(p.rest);Store.save();UI.render();Voice.txt='';UI.sheet('cart');return}
+    if(p.kind==='tx'){Store.tx.push(p.tx);Store.save();UI.render();UI.toast('Dicatat: '+rp(p.tx.amount));Voice.txt='';$('#dSheet').close()}
+  }
+});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.name==='vc_t'){Voice.txt=t.value;const p=$('#vcPrev');if(p)p.innerHTML=Voice.prevHtml()}});
+$('#bMic').onclick=()=>Voice.open(true);
+
+/* ========== Notifikasi HP menjadi saran transaksi (APK Android) ========== */
+const NotifTx={
+  PK:[['GoPay','com.gojek.gopay'],['Gojek','com.gojek.app'],['DANA','id.dana'],['OVO','ovo.id'],['ShopeePay','com.shopee.id'],['LinkAja','com.telkom.mwallet'],['myBCA','com.bca.mybca.omni.android'],['BCA mobile','com.bca'],['BRImo','id.co.bri.brimo'],['Livin Mandiri','id.bmri.livin'],['Jago','com.jago.digitalBanking'],['SeaBank','id.co.seabank.mobile'],['Jenius','com.btpn.dc']],
+  cfg(){const c=Store.cfg;if(!c.notif)c.notif={pkgs:[],map:{},extra:[],autoAll:false};return c.notif},
+  label(pkg){const f=this.PK.find(x=>x[1]===pkg);if(f)return f[0];const e=(this.cfg().extra||[]).find(x=>x.pkg===pkg);return e&&e.label?e.label:pkg},
+  pending(){return Store.d.notifInbox.length},
+  sub(){const n=this.pending();return n?n+' saran menunggu':(Sync.native()?'Baca notifikasi dompet dan bank':'Coba tempel teks notifikasi')},
+  wallet(o){
+    const n=this.cfg(),m=n.map[o.pkg];if(m&&Store.wallet(m))return m;
+    const lab=String(o.label||this.label(o.pkg)||'').toLowerCase();
+    const w=lab&&Store.wallets.find(w=>{const nm=w.name.toLowerCase();return lab.includes(nm)||nm.includes(lab)});
+    if(w)return w.id;
+    const ew=Store.wallets.find(x=>Kind.of(x)!=='cash');return(ew||Store.wallets[0]||{}).id;
+  },
+  parse(o){
+    const raw=(o.title||'')+' | '+(o.text||''),low=raw.toLowerCase();
+    const m=raw.match(/(?:rp|idr)\.?\s?(\d{1,3}(?:[.,]\d{3})+|\d+)/i);if(!m)return null;
+    const amount=+String(m[1]).replace(/[.,]/g,'');if(!amount||amount<100)return null;
+    const IN=/\b(menerima|diterima|terima|masuk|kredit|pemasukan|cashback|refund|pengembalian|gaji|bonus|saldo bertambah)\b/,OUT=/\b(pembayaran|bayar|dibayar|membayar|pembelian|belanja|transfer ke|transfer keluar|transfer berhasil|kirim|dikirim|top.?up|isi ulang|tarik|penarikan|debit|keluar|purchase|payment|tagihan)\b/;
+    const i=IN.test(low),x=OUT.test(low);let type='expense',uncertain=false;
+    if(i&&!x)type='income';else if(x&&!i)type='expense';else if(i&&x)type=/menerima|diterima|masuk|kredit/.test(low)?'income':'expense';else return null;
+    const topup=/top.?up|isi ulang/.test(low);if(topup)uncertain=true;
+    const nm=n=>n&&n.trim().replace(/\s+/g,' ').replace(/[.,;:!]+$/,'');
+    let note='';
+    const mm=(type==='income'?raw.match(/dari\s+([A-Za-z0-9][A-Za-z0-9 &.'\-]{1,30}?)(?=[\s,.;:!|]|$)/):null)||raw.match(/\b(?:ke|di|untuk|kepada)\s+([A-Za-z0-9][A-Za-z0-9 &.'\-]{1,30}?)(?=[\s,.;:!|]|$)/i);
+    if(mm)note=nm(mm[1]);
+    if(topup&&!mm)note='Top up';
+    if(!note)note=nm((o.title||o.label||'Notifikasi').slice(0,30));
+    const wallet=this.wallet(o),cat=type==='income'?'Lainnya':Cart.guessCat(note);
+    const dup=!!Store.tx.find(t=>t.type===type&&t.amount===amount&&t.date===todayISO()&&t.wallet===wallet);
+    return{type,amount,note,wallet,cat,dup,uncertain};
+  },
+  record(p){return addTx({type:p.type,amount:p.amount,wallet:p.wallet,cat:p.cat,note:p.note,via:'notif'},true)},
+  ingest(items){
+    const n=this.cfg(),L=Store.d.notifInbox;let add=0,auto=0;
+    for(const r of items||[]){
+      if(/otp|kode verifikasi|kode rahasia|jangan berikan|password/i.test((r.title||'')+' '+(r.text||'')))continue;
+      r.label=r.label||this.label(r.pkg);
+      const p=this.parse(r);if(!p)continue;
+      const sig=r.pkg+'|'+r.title+'|'+r.text;if(L.some(x=>x.sig===sig))continue;
+      if(n.autoAll&&!p.dup&&!p.uncertain){this.record(p);auto++;continue}
+      L.push({id:uid(),sig,pkg:r.pkg,label:r.label,title:String(r.title||'').slice(0,60),text:String(r.text||'').slice(0,140),time:r.time||Date.now(),p});add++;
+    }
+    while(L.length>100)L.shift();
+    if(add||auto){Store.save();UI.render();UI.toast((auto?auto+' dicatat otomatis. ':'')+(add?add+' saran dari notifikasi.':''))}
+    return{add,auto};
+  },
+  async drain(){const r=await Native.call('drainNotifs');if(r&&r.items&&r.items.length)this.ingest(r.items);if(r&&r.learned&&r.learned.length){const n=this.cfg();r.learned.forEach(l=>{if(!n.extra.some(x=>x.pkg===l.pkg)&&!this.PK.some(x=>x[1]===l.pkg))n.extra.push({pkg:l.pkg,label:l.label||l.pkg})});Store.save()}},
+  push(){Native.call('setNotifConfig',{packages:this.cfg().pkgs})}
+};
+Object.assign(Sheets,{
+  notif(){
+    const n=NotifTx.cfg(),nat=Sync.native(),L=Store.d.notifInbox,all=[...NotifTx.PK.map(x=>({pkg:x[1],label:x[0]})),...(n.extra||[])];
+    const row=p=>`<div class="ci" style="gap:8px"><label class="chip" style="height:auto;padding:8px 12px;justify-content:space-between;flex:1;min-width:0"><span style="min-width:0"><b style="font-size:14px">${esc(p.label)}</b><br><small style="color:var(--var);font-size:11px;word-break:break-all">${esc(p.pkg)}</small></span><input type="checkbox" data-pk="${esc(p.pkg)}" ${n.pkgs.includes(p.pkg)?'checked':''} style="width:20px;height:20px;accent-color:var(--p)"></label>${n.pkgs.includes(p.pkg)?`<select data-pkw="${esc(p.pkg)}" style="max-width:120px"><option value="">Dompet otomatis</option>${Store.wallets.map(w=>`<option value="${w.id}" ${n.map[p.pkg]===w.id?'selected':''}>${esc(w.name)}</option>`).join('')}</select>`:''}</div>`;
+    const sug=it=>{const p=it.p,w=Store.wallet(p.wallet);return`<div class="gc" style="margin:0 0 6px"><div class="top"><b>${p.type==='income'?'🟢 Masuk':'🔴 Keluar'} ${rp(p.amount)}</b><small style="color:var(--var)">${esc(it.label)}</small></div><small style="color:var(--var);display:block">${esc(it.title)} ${esc(it.text)}</small><small style="display:block;margin-top:4px">${esc(p.note)} · ${esc(p.cat)} · ${esc(w?w.name:'-')}${p.dup?' · <b style="color:var(--exp)">mungkin sudah tercatat</b>':''}${p.uncertain?' · arah belum pasti':''}</small><div style="display:flex;gap:8px;margin-top:8px"><button class="chip rip" data-a="nt-ok" data-id="${it.id}">Catat</button><button class="chip rip" data-a="nt-no" data-id="${it.id}">Abaikan</button></div></div>`};
+    return{t:'Notifikasi → Transaksi',h:`<p class="hint">${nat?'Aplikasi membaca notifikasi dari aplikasi dompet dan bank yang Anda pilih, lalu mengubahnya menjadi saran transaksi untuk Anda setujui. Notifikasi berisi OTP atau kata sandi diabaikan, dan teks mentah tidak disimpan lama.':'Pembaca notifikasi otomatis hanya bekerja di APK Android. Di web, Anda tetap bisa menempel teks notifikasi di bawah untuk mencoba cara bacanya.'}</p>
+      ${nat?`<div class="remind" style="cursor:default"><b>Akses notifikasi</b><span id="ntAcc">Memeriksa…</span><button class="chip rip" data-a="nt-access" style="justify-self:start">Buka pengaturan akses</button></div>
+      <p class="hint">Jika toggle akses abu-abu di Android 13 atau lebih baru: buka Info aplikasi raysdompet, ketuk menu ⋮, lalu "Izinkan setelan terbatas".</p>
+      <b>Aplikasi yang dibaca</b>${all.map(row).join('')}
+      ${inp('Tambah paket manual (opsional)','nt_pkg','placeholder="com.contoh.aplikasi" autocomplete="off"')}
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o rip" data-a="nt-add">Tambah paket</button><button class="btn o rip" data-a="nt-learn">Mode belajar 10 menit</button><button class="btn o rip" data-a="nt-learned">Muat yang terdeteksi</button></div>
+      <p class="hint">Mode belajar menampung nama aplikasi yang mengirim notifikasi bernominal Rp selama 10 menit, supaya Anda bisa memilih aplikasi yang benar.</p>
+      <label class="chip" style="height:auto;padding:10px 14px;justify-content:space-between;width:100%"><span>Catat otomatis bila jelas (tanpa konfirmasi)</span><input type="checkbox" data-ntauto ${n.autoAll?'checked':''} style="width:20px;height:20px;accent-color:var(--p)"></label>`:''}
+      <b>Saran (${L.length})</b>${L.slice().reverse().map(sug).join('')||'<small class="hint">Belum ada saran.</small>'}
+      ${L.length?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn f rip" data-a="nt-allok">Catat semua yang jelas</button><button class="btn o rip" data-a="nt-clear">Kosongkan</button></div>`:''}
+      <b>Uji teks notifikasi</b>
+      <div class="fld"><label>Tempel teks notifikasi</label><textarea name="nt_t" rows="2" placeholder="Pembayaran berhasil Rp25.000 ke Indomaret"></textarea></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o rip" data-a="nt-test">Periksa</button><button class="btn o rip" data-a="nt-testadd">Jadikan saran</button></div><div id="ntRes"></div>`};
+  },
+  android(){
+    const nat=Sync.native(),ok=Native.ok(),sp=!!(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SpeechRecognition);
+    return{t:'Widget & Pintasan Android',h:`<p class="hint">Fitur ini hanya ada di APK Android yang dibuat dengan Capacitor (lihat capacitor/README-APK.md).</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip ${nat?'on':''}">${nat?'APK Android':'Bukan APK'}</span><span class="chip ${ok?'on':''}">${ok?'Plugin native aktif':'Plugin native belum terpasang'}</span><span class="chip ${sp?'on':''}">${sp?'Suara (plugin) aktif':'Suara memakai keyboard'}</span></div>
+      <b>Widget layar utama</b><p class="hint">Tahan layar utama, pilih Widget, lalu cari raysdompet. Widget menampilkan sisa batas aman hari ini dan tombol Catat, Suara, dan Keranjang. Angkanya diperbarui saat aplikasi dipakai.</p>
+      ${ok?'<button class="btn o rip" data-a="android-widget" style="justify-self:start">Perbarui widget sekarang</button>':''}
+      <b>Pintasan ikon</b><p class="hint">Tahan ikon aplikasi untuk pintasan Catat transaksi, Catat dengan suara, dan Keranjang belanja.</p>
+      <p class="hint">Di web (PWA terpasang), pintasan yang sama muncul saat ikon ditahan di Chrome Android.</p>`};
+  }
+});
+Object.assign(XA,{
+  async 'nt-access'(){await Native.call('openNotifSettings')},
+  'nt-add'(){const p=fv('nt_pkg').trim();if(!/^[a-z][\w]*(\.[\w]+)+$/i.test(p))return UI.toast('Nama paket tidak valid');const n=NotifTx.cfg();if(!n.extra.some(x=>x.pkg===p))n.extra.push({pkg:p,label:p});if(!n.pkgs.includes(p))n.pkgs.push(p);Store.save();NotifTx.push();UI.sheet('notif')},
+  async 'nt-learn'(){await Native.call('setNotifConfig',{packages:NotifTx.cfg().pkgs,learnMinutes:10});UI.toast('Mode belajar aktif 10 menit. Lakukan transaksi atau tunggu notifikasi masuk.')},
+  async 'nt-learned'(){await NotifTx.drain();UI.sheet('notif');UI.toast('Daftar aplikasi diperbarui')},
+  'nt-ok'(el){const L=Store.d.notifInbox,i=L.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const it=L.splice(i,1)[0];NotifTx.record(it.p);Store.save();UI.render();UI.toast('Dicatat: '+rp(it.p.amount))},
+  'nt-no'(el){Store.d.notifInbox=Store.d.notifInbox.filter(x=>x.id!==el.dataset.id);Store.save();UI.render()},
+  'nt-allok'(){const L=Store.d.notifInbox,ok=L.filter(x=>!x.p.dup&&!x.p.uncertain);if(!ok.length)return UI.toast('Tidak ada saran yang jelas');ok.forEach(x=>NotifTx.record(x.p));Store.d.notifInbox=L.filter(x=>!ok.includes(x));Store.save();UI.render();UI.toast(ok.length+' transaksi dicatat')},
+  'nt-clear'(){if(!confirm('Kosongkan semua saran?'))return;Store.d.notifInbox=[];Store.save();UI.render()},
+  'nt-test'(){const t=fv('nt_t'),p=NotifTx.parse({pkg:'uji',label:'Uji',title:'',text:t}),el=$('#ntRes');if(el)el.innerHTML=p?`<div class="gc" style="margin:8px 0 0"><b>${p.type==='income'?'Pemasukan':'Pengeluaran'} ${rp(p.amount)}</b><br><small>${esc(p.note)} · ${esc(p.cat)}${p.uncertain?' · arah belum pasti':''}${p.dup?' · mungkin sudah tercatat':''}</small></div>`:'<small class="hint">Tidak terbaca sebagai transaksi (tidak ada nominal Rp atau kata kerja transaksi).</small>'},
+  'nt-testadd'(){const r=NotifTx.ingest([{pkg:'uji',label:'Uji',title:'',text:fv('nt_t'),time:Date.now()}]);UI.sheet('notif');if(!r.add&&!r.auto)UI.toast('Tidak ada nominal yang terbaca')},
+  async 'android-widget'(){await Native.widget();UI.toast('Widget diperbarui')}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t||!t.dataset)return;
+  if(t.dataset.pk){const n=NotifTx.cfg(),p=t.dataset.pk;n.pkgs=n.pkgs.filter(x=>x!==p);if(t.checked)n.pkgs.push(p);Store.save();NotifTx.push();UI.sheet('notif')}
+  else if(t.dataset.pkw!==undefined){NotifTx.cfg().map[t.dataset.pkw]=t.value;Store.save()}
+  else if(t.dataset.ntauto!==undefined){NotifTx.cfg().autoAll=t.checked;Store.save()}
+});
+
+/* ========== Jembatan ke Android native: widget, pintasan, notifikasi ========== */
+const Native={
+  P(){try{return(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.RaysNative)||null}catch(e){return null}},
+  ok(){return Sync.native()&&!!this.P()},
+  async call(m,a){try{const P=this.P();return P?await P[m](a||{}):null}catch(e){return null}},
+  async widget(){
+    if(!this.ok())return;
+    let d={};try{d=Daily.calc()}catch(e){}
+    const t=new Date(),hm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+    await this.call('setWidgetData',{title:d.base?'Sisa batas hari ini':'Batas aman harian',limit:d.base?rp(Math.max(0,d.remain)):'Atur anggaran',spent:d.base?('Terpakai '+rp(d.today)+(d.remain<0?' · lewat batas':'')):'Buka aplikasi',time:'Diperbarui '+hm});
+  },
+  soon(){clearTimeout(this._t);if(this.ok())this._t=setTimeout(()=>this.widget(),1500)},
+  act(a){
+    const f={quick:()=>UI.openTx(),voice:()=>Voice.open(false),cart:()=>UI.sheet('cart')}[a];
+    if(f)setTimeout(f,500);
+  },
+  async start(){
+    if(!this.ok())return;
+    try{this.P().addListener('launchAction',e=>this.act(e&&e.action))}catch(e){}
+    const r=await this.call('getLaunchAction');if(r&&r.action)this.act(r.action);
+    this.widget();NotifTx.push();NotifTx.drain();
+    const acc=await this.call('notifAccess');this.access=acc&&acc.enabled;
+  }
+};
+{const _s=Store.save;Store.save=function(){Native.soon();return _s.apply(this,arguments)}}
+{const _r=UI.renderHome;UI.renderHome=function(){
+  _r.call(this);
+  const n=NotifTx.pending(),hero=$('#v-home .hero');
+  if(hero&&n)hero.insertAdjacentHTML('afterend',`<button class="remind rip" data-sheet="notif" style="width:100%;text-align:left"><b>🔔 ${n} saran dari notifikasi</b><span>Ketuk untuk meninjau dan mencatat</span></button>`);
+}}
+{const _o=UI.sheet;UI.sheet=function(k){_o.call(this,k);if(k==='notif'&&Native.ok())Native.call('notifAccess').then(r=>{const el=$('#ntAcc');if(el)el.textContent=r&&r.enabled?'Aktif':'Belum diizinkan. Ketuk tombol di bawah, lalu nyalakan raysdompet.'})}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Native.ok()){Native.widget();NotifTx.drain()}});
+setTimeout(()=>Native.start(),1200);
+setTimeout(()=>{const a=new URLSearchParams(location.search).get('a');if(a){Native.act(a);try{history.replaceState(null,'',location.pathname)}catch(e){}}},900);
+HELP_ITEMS.push(['Catat dengan suara','Ketuk ikon mikrofon di bagian atas, ucapkan transaksinya (misalnya "makan bakso dua puluh lima ribu gopay"), periksa hasilnya lalu ketuk Catat. Voice note ke bot Telegram juga bisa, dan dibaca oleh Gemini.','voice','Buka input suara']);
+HELP_ITEMS.push(['Notifikasi menjadi transaksi (APK)','Di APK Android, beri akses notifikasi lalu pilih aplikasi dompet atau bank. Notifikasi berisi nominal menjadi saran yang Anda setujui. Di web, Anda bisa menempel teks notifikasi untuk mencoba.','notif','Buka Notifikasi → Transaksi']);
+HELP_ITEMS.push(['Widget dan pintasan Android','Di APK, tambahkan widget raysdompet ke layar utama untuk melihat sisa batas harian dan mencatat cepat. Tahan ikon aplikasi untuk pintasan.','android','Buka Widget & Pintasan']);
 /* ========== Mulai ========== */
 Store.load();applyCats();Theme.apply();UI.render();Recurring.run();Inbox.start();PWA.init();Rem.check();setInterval(()=>Rem.check(),36e5);Lock.init();Report.auto();setTimeout(()=>Insights.run(),1500);setInterval(()=>{Report.auto();Insights.run()},36e5);
 

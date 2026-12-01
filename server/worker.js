@@ -323,6 +323,7 @@ function pAmt(s) {
   return Math.round(n) || 0;
 }
 
+const VOICE_PROMPT = 'Dengarkan rekaman suara berbahasa Indonesia ini tentang pencatatan keuangan. Tulis ulang ucapannya apa adanya. Tulis angka sebagai angka (contoh: "dua puluh lima ribu" menjadi "25000"). Balas JSON saja: {"transkrip":"..."}. Jika tidak ada ucapan yang jelas, isi transkrip dengan string kosong.';
 async function onUpdate(env, u) {
   const cb = u.callback_query;
   if (cb) { await onCallback(env, cb); return; }
@@ -381,6 +382,24 @@ async function onUpdate(env, u) {
         await note(env, { ev: 'foto', ok: false, msg: e.message });
         await say(env, '⚠️ Gagal membaca gambar: ' + esc(e.message));
       }
+    }
+    return;
+  }
+  if (m.voice || m.audio) {
+    const f = m.voice || m.audio;
+    if (!env.GEMINI_KEY) { await say(env, '🔑 GEMINI_KEY belum diisi di Worker.'); return; }
+    if ((f.duration || 0) > 90 || (f.file_size || 0) > 4000000) { await say(env, 'Rekaman terlalu panjang. Kirim voice note di bawah 1 menit.'); return; }
+    try {
+      const img = await tgImage(env, f.file_id);
+      const j = await gemini(env, [{ inlineData: { mimeType: f.mime_type || 'audio/ogg', data: img.b64 } }, { text: VOICE_PROMPT }]);
+      const text = String((j && j.transkrip) || '').trim();
+      if (!text) { await say(env, '🎤 Suaranya kurang jelas. Coba rekam ulang.'); return; }
+      await say(env, '🎤 Terdengar: <i>' + esc(text) + '</i>');
+      await note(env, { ev: 'suara', ok: true, msg: text.slice(0, 60) });
+      return onUpdate(env, Object.assign({}, u, { message: Object.assign({}, m, { voice: undefined, audio: undefined, text }) }));
+    } catch (e) {
+      await note(env, { ev: 'suara', ok: false, msg: e.message });
+      await say(env, '⚠️ Gagal membaca suara: ' + esc(e.message));
     }
     return;
   }
