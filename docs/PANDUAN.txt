@@ -145,3 +145,12 @@ U. LAYAR LEBAR DAN ISI WIDGET (1.9.0)
   - Layar lebar/miring otomatis aktif di lebar 900px ke atas, atau HP landscape. Tidak ada pengaturan khusus.
   - Isi widget: Pengaturan -> Widget & Pintasan Android -> Atur isi widget. Setelah mengganti kode native, jalankan ulang
     "npm run native" lalu "npm run sync" di folder capacitor, kemudian pasang ulang APK (tata letak widget berubah).
+
+V. TELEGRAM MENCATAT SENDIRI (1.10.0)
+  Cara kerja: aplikasi mengirim ringkasan dompet dan saldo ke Worker (snapshot). Saat aplikasi tertutup, teks transaksi sederhana
+  dicatat Worker di antrean KV (disimpan 60 hari) dan dibalas langsung. Saat aplikasi dibuka, transaksinya digabung otomatis.
+  Pemasangan: (1) tempel server/worker.js terbaru ke Worker lalu Deploy. (2) Pasang aplikasi 1.10.0 dan buka sekali, supaya
+  snapshot memuat data dompet. (3) Tutup aplikasi, kirim "makan bakso 25rb gopay" ke bot. Balasan memuat "Dicatat langsung oleh server".
+  Batasan: saldo di balasan berdasarkan snapshot terakhir. Jika Anda juga mencatat di perangkat lain yang belum tersinkron,
+  angkanya bisa berbeda sampai aplikasi dibuka. Setiap transaksi memakai sekitar 3 penulisan KV (batas gratis 1000 per hari).
+  Jika aplikasi tidak dibuka lebih dari 60 hari, transaksi yang menunggu hilang.

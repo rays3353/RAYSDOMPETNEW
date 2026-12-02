@@ -198,9 +198,9 @@ const sum = (o) => {
 };
 
 // ---- antrean (KV) ----
-async function qadd(env, item) {
+async function qadd(env, item, ttl) {
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  await env.KV.put('q:' + id, JSON.stringify({ id, ...item }), { expirationTtl: 604800 });
+  await env.KV.put('q:' + id, JSON.stringify({ id, ...item }), { expirationTtl: ttl || 604800 });
   return id;
 }
 async function qlist(env) {
@@ -211,6 +211,101 @@ async function qlist(env) {
 async function appOnline(env) {
   const s = +((await env.KV.get('seen')) || 0);
   return Date.now() - s < 15 * 60 * 1000;
+}
+
+
+// ---- pencatatan langsung di server saat aplikasi tertutup ----
+// Transaksi dari teks Telegram dicatat Worker (disimpan di antrean KV sebagai item "tx"), saldo di snapshot ikut disesuaikan,
+// lalu digabungkan ke aplikasi saat aplikasi dibuka. Aturan baca teks sama dengan aplikasi (Parse.run).
+const TX_TTL = 60 * 86400;
+const KW = {
+  expense: [['Makanan', /makan|minum|kopi|nasi|jajan|resto|warung|bakso|sate|snack|ayam/], ['Transportasi', /bensin|ojek|grab|gojek|parkir|tol|bus|kereta|angkot|transport/], ['Belanja', /belanja|beli|shopee|tokped/], ['Tagihan', /listrik|pulsa|internet|wifi|tagihan|cicil|bayar/], ['Hiburan', /nonton|film|game|netflix|spotify|hiburan/], ['Kesehatan', /obat|dokter|apotek|sehat/], ['Pendidikan', /sekolah|kursus|buku|kuliah|spp/]],
+  income: [['Gaji', /gaji/], ['Bonus', /bonus/], ['Investasi', /dividen|invest|saham|bunga/], ['Hadiah', /hadiah|kado/]],
+};
+const CMD_RE = /^(\/|saldo\b|hutang\b|utang\b|piutang\b|tagihan\b|wishlist\b|wish\b|hapus\b|lunas\b|dana\b|tagih\b|cicil\b|undo\b|(bayar|cicil)\s+(hutang|utang|tagihan)\b|(terima|tagih)\s+piutang\b|(beli|dibeli)\s+(wishlist|wish)\b)/i;
+const wnum = (v) => Number(String(v).replace(/\D/g, '')) || 0;
+function wuid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function pAmount(s) {
+  const m = s.match(/(\d[\d.,]*)\s*(rb|ribu|k|jt|juta)?(?![a-z])/i);
+  if (!m) return null;
+  const u = (m[2] || '').toLowerCase();
+  const v = u ? parseFloat(m[1].replace(',', '.')) * (/^(jt|juta)$/.test(u) ? 1e6 : 1e3) : wnum(m[1]);
+  return v > 0 ? { v: Math.round(v), s: m[0] } : null;
+}
+function parseTx(text, wallets, today) {
+  const a = pAmount(text);
+  if (!a) return null;
+  const rest = text.replace(a.s, ' ').toLowerCase(), words = rest.split(/[^a-z0-9]+/);
+  const pos = (w) => {
+    const n = w.name.toLowerCase();
+    const i = rest.indexOf(n);
+    if (i >= 0) return i;
+    const k = n.split(/[^a-z0-9]+/).filter((x) => x.length > 2 && words.includes(x)).map((x) => rest.indexOf(x));
+    return k.length ? Math.min(...k) : -1;
+  };
+  const hits = wallets.map((w) => [w, pos(w)]).filter((x) => x[1] >= 0).sort((x, y) => x[1] - y[1]).map((x) => x[0]);
+  const type = /\b(transfer|tf|pindah)\b/.test(rest) ? 'transfer' : /\b(gaji|masuk|terima|bonus|dapat|income|jual|dividen)\b/.test(rest) ? 'income' : 'expense';
+  const w = hits[0] || wallets[0];
+  if (!w) return null;
+  let to = '', cat = 'Transfer';
+  if (type === 'transfer') { if (!hits[1]) return null; to = hits[1].id; }
+  else cat = (KW[type].find((k) => k[1].test(rest)) || ['Lainnya'])[0];
+  const note = text.replace(a.s, '').replace(/\s+/g, ' ').trim();
+  return { id: wuid(), type, amount: a.v, wallet: w.id, to, cat, date: today, note: note.charAt(0).toUpperCase() + note.slice(1) };
+}
+function ledApply(led, tx, sign) {
+  if (!led || !led.wallets || !tx) return;
+  const W = (id) => led.wallets.find((w) => w.id === id), a = (tx.amount || 0) * sign, w = W(tx.wallet), to = W(tx.to);
+  if (tx.type === 'expense') { if (w) w.bal -= a; led.total -= a; if (led.limit && led.limit.day === tx.date) led.limit.left -= a; }
+  else if (tx.type === 'income') { if (w) w.bal += a; led.total += a; }
+  else if (tx.type === 'transfer') { if (w) w.bal -= a; if (to) to.bal += a; }
+}
+function fDateLong(iso) { return new Date(iso + 'T00:00:00Z').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
+function fmtTx(t, led) {
+  const W = (id) => (led.wallets || []).find((w) => w.id === id), w = W(t.wallet), to = W(t.to);
+  const head = { income: '🟢 <b>Pemasukan Baru</b>', expense: '🔴 <b>Pengeluaran Baru</b>', transfer: '🔁 <b>Transfer Antar Dompet</b>' }[t.type];
+  const L = [head, '━━━━━━━━━━━━━━', `💰 <b>${rp(t.amount)}</b>`];
+  L.push(t.type === 'transfer' ? `👛 ${esc(w && w.name)} → ${esc(to && to.name)}` : `👛 ${esc(w && w.name)}`);
+  if (t.type !== 'transfer') L.push(`🏷️ ${esc(t.cat)}`);
+  L.push(`📅 ${fDateLong(t.date)}`);
+  if (t.note) L.push(`📝 ${esc(t.note)}`);
+  L.push('━━━━━━━━━━━━━━', `💼 Saldo ${esc(w && w.name)}: <b>${rp(w ? w.bal : 0)}</b>`, `📊 Total saldo: <b>${rp(led.total)}</b>`);
+  if (t.type === 'expense' && led.limit && led.limit.day === t.date) L.push(`🎯 Sisa batas hari ini: <b>${rp(Math.max(0, led.limit.left))}</b>${led.limit.left < 0 ? ' (lewat batas)' : ''}`);
+  return L.join('\n');
+}
+function tgKb(id, snap) {
+  return { inline_keyboard: [[{ text: '🏷️ Kategori', callback_data: 'c:' + id }, { text: '👛 Dompet', callback_data: 'w:' + id }, { text: '🗑️ Hapus', callback_data: 'd:' + id }], [{ text: '🔁 Catat lagi', callback_data: 'r:' + id }, ...((snap.deps || []).length ? [{ text: '👪 Tanggungan', callback_data: 'p:' + id }] : [])]] };
+}
+async function saveSnap(env, snap) { await env.KV.put('snap', JSON.stringify(snap)); }
+async function findQueuedTx(env, id) {
+  for (const it of await qlist(env)) if (it.kind === 'tx' && it.tx && it.tx.id === id) return it;
+  return null;
+}
+async function putQ(env, it) { await env.KV.put('q:' + it.id, JSON.stringify(it), { expirationTtl: TX_TTL }); }
+// mengembalikan true bila transaksi berhasil dicatat di server (pesan balasan sudah dikirim)
+async function recordOffline(env, text, updateId) {
+  const t = String(text || '').trim();
+  if (!t || CMD_RE.test(t)) return false;
+  if ((t.match(/\d[\d.,]*\s*(?:rb|ribu|k|jt|juta)?(?![a-z\d])/gi) || []).length !== 1) return false;
+  const snap = await env.KV.get('snap', 'json'), led = snap && snap.led;
+  if (!led || !led.wallets || !led.wallets.length || (Date.now() - snap.at) / 864e5 > 14) return false;
+  if (updateId != null) {
+    if (await env.KV.get('ud:' + updateId)) return true;
+    await env.KV.put('ud:' + updateId, '1', { expirationTtl: 86400 });
+  }
+  const today = new Date(Date.now() + (snap.tz == null ? 420 : snap.tz) * 60000).toISOString().slice(0, 10);
+  const tx = parseTx(t, led.wallets, today);
+  if (!tx) return false;
+  const fw = led.wallets.find((w) => w.id === tx.wallet), tw = led.wallets.find((w) => w.id === tx.to);
+  if ((fw && fw.cur && fw.cur !== 'IDR') || (tw && tw.cur && tw.cur !== 'IDR')) return false;
+  await qadd(env, { kind: 'tx', tx }, TX_TTL);
+  ledApply(led, tx, 1);
+  snap.led = led;
+  await saveSnap(env, snap);
+  const tone = snap.tone || 'santai';
+  await tg(env, 'sendMessage', { chat_id: env.CHAT_ID, text: ToneKit.apply('✅ <b>Dicatat dari Telegram</b>\n' + fmtTx(tx, led) + '\n\n<i>Dicatat langsung oleh server. Masuk ke aplikasi saat dibuka.</i>', tone), parse_mode: 'HTML', reply_markup: tgKb(tx.id, snap) }).catch(() => ({}));
+  await note(env, { ev: 'catat (server)', ok: true, msg: tx.type + ' ' + rp(tx.amount) });
+  return true;
 }
 
 // tombol di bawah pesan bot (Kategori / Dompet / Hapus): dibalas langsung oleh Worker, perubahan diantrekan untuk aplikasi
@@ -239,6 +334,30 @@ async function onCallback(env, cb) {
   };
   const online = await appOnline(env), tail = online ? '' : ' (diterapkan saat aplikasi dibuka)';
   try {
+    // transaksi yang dicatat server dan belum masuk aplikasi: diubah langsung di antrean
+    const qi = ['dd', 'sc', 'sw', 'r', 'sp'].includes(a) ? await findQueuedTx(env, id) : null;
+    if (qi) {
+      const t = qi.tx, led = snap.led;
+      if (a === 'dd') { await env.KV.delete('q:' + qi.id); ledApply(led, t, -1); await saveSnap(env, snap); await ans('Dibatalkan'); await edit('\n\n🗑️ Transaksi dibatalkan (belum masuk aplikasi)', []); }
+      else if (a === 'sc') {
+        const n = ((snap.cats && snap.cats[type]) || [])[+i];
+        if (!n) await ans('Pilihan tidak valid');
+        else { t.cat = n; await putQ(env, qi); await ans('Kategori: ' + n); await edit('\n\n✏️ Kategori diubah ke ' + n, main); }
+      } else if (a === 'sw') {
+        const w = (snap.wallets || [])[+i];
+        if (!w) await ans('Pilihan tidak valid');
+        else { ledApply(led, t, -1); t.wallet = w.id; ledApply(led, t, 1); await putQ(env, qi); await saveSnap(env, snap); await ans('Dompet: ' + w.name); await edit('\n\n✏️ Dompet diubah ke ' + w.name, main); }
+      } else if (a === 'r') {
+        const c2 = { ...t, id: wuid() };
+        await qadd(env, { kind: 'tx', tx: c2 }, TX_TTL); ledApply(led, c2, 1); await saveSnap(env, snap); await ans('Dicatat lagi'); await edit('\n\n🔁 Dicatat lagi', main);
+      } else if (a === 'sp') {
+        const k = +i, d = k >= 0 ? (snap.deps || [])[k] : null;
+        if (k >= 0 && !d) await ans('Pilihan tidak valid');
+        else { if (d) t.dep = d.id; else delete t.dep; await putQ(env, qi); await ans(d ? 'Untuk: ' + d.name : 'Untuk saya sendiri'); await edit('\n\n👪 Untuk: ' + (d ? d.emoji + ' ' + d.name : 'saya sendiri'), main); }
+      }
+      await note(env, { ev: 'tombol (server)', ok: true, msg: a });
+      return;
+    }
     if (a === 'x') { await ans(); await setKb(main); }
     else if (a === 'c') {
       const L = (snap.cats && snap.cats[type]) || [];
@@ -409,6 +528,7 @@ async function onUpdate(env, u) {
       const sn = await env.KV.get('snap', 'json'), t = sn && sn.cmds && sn.cmds[cm === 'ringkasan' ? 'pagi' : cm];
       if (t) { const age = (Date.now() - sn.at) / 864e5; await say(env, t + (age > 1.5 ? `\n\nℹ️ <i>Data terakhir disinkronkan ${Math.floor(age)} hari lalu.</i>` : '\n\n<i>Data per sinkron terakhir.</i>')); }
     }
+    if (!online && !cm && (await recordOffline(env, m.text, u.update_id))) return;
     await qadd(env, { kind: 'text', text: m.text });
     if (!online) await say(env, '📥 Diterima. Akan diproses otomatis saat aplikasi dibuka.');
     await note(env, { ev: 'teks', ok: true, msg: online ? 'aplikasi online' : 'diantrekan' });
@@ -529,6 +649,7 @@ export default {
     }
     if (p === '/snapshot' && req.method === 'POST') {
       const b = await req.json().catch(() => null);
+      if (b && b.led) { const has = new Set(b.led.has || []); for (const it of await qlist(env)) if (it.kind === 'tx' && it.tx && !has.has(it.tx.id)) ledApply(b.led, it.tx, 1); }
       if (b) await env.KV.put('snap', JSON.stringify(b));
       return J({ ok: !!b });
     }

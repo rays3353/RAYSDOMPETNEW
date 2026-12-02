@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0
+- **Telegram mencatat sendiri tanpa membuka aplikasi.** Saat aplikasi tertutup, Worker membaca teks seperti "makan bakso 25rb gopay", mencatatnya, lalu membalas lengkap dengan saldo dompet, total saldo, sisa batas harian, dan tombol Kategori, Dompet, Hapus, Catat lagi, Tanggungan. Transaksinya digabung ke aplikasi saat aplikasi dibuka berikutnya. Voice note ikut tercatat dengan cara yang sama.
+- Aturan baca teks di Worker disalin dari aplikasi dan diuji identik pada 34 kalimat. Saldo hitungan Worker diuji sama persis dengan saldo aplikasi setelah penggabungan.
+- Tombol pada transaksi yang belum masuk aplikasi bekerja langsung di server: ubah kategori, ganti dompet, hapus (dibatalkan dan saldo dikembalikan), catat lagi, tanggungan.
+- Yang tetap diteruskan ke aplikasi: perintah (/cari, hutang, tagihan, wishlist, saldo bca ...), banyak transaksi sekaligus, kalimat dengan lebih dari satu nominal, foto struk, dan dompet bukan rupiah.
+- Aturan otomatis, biaya admin, dan peringatan anggaran dijalankan saat transaksi digabung ke aplikasi.
+- Perlu: pasang `server/worker.js` terbaru dan buka aplikasi 1.10.0 sekali agar data dompet terkirim ke server.
+
 ## 1.9.0
 - **Tampilan layar lebar dan miring** (desktop, tablet, HP landscape): navigasi pindah ke sisi kiri (ikon saja di layar sedang, dengan label di layar besar), Beranda, Dompet, dan Analitik tampil dua kolom, Pengaturan tiga kolom ubin, dan lembar (dialog) muncul sebagai jendela di tengah. Di HP miring, header dan tombol Transaksi dipadatkan agar ruang isi lebih luas.
 - **Isi widget Android bisa diatur**: pilih sampai tiga baris dari 11 jenis (sisa batas harian, pengeluaran hari ini atau bulan ini, pemasukan bulan ini, total saldo, anggaran paling mepet, tagihan terdekat, target tabungan, piutang, hutang, keranjang) atau saldo dompet tertentu. Warna, kepekatan, dan tombol (Catat, Suara, Keranjang) juga bisa dipilih, lengkap dengan pratinjau. Buka Pengaturan, Widget & Pintasan Android, Atur isi widget.

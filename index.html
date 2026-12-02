@@ -2589,7 +2589,7 @@ document.addEventListener('change',async e=>{
   catch(x){UI.toast('Foto tidak bisa dibaca. Coba foto lain.')}
   e.target.value='';
 });
-const APP_VERSION='1.9.0';
+const APP_VERSION='2.0.0';
 Object.assign(XA,{
   'wish-cek'(el){
     const w=Store.d.wish.find(x=>x.id===el.dataset.id);if(!w)return;UI.sheet('afford');
@@ -4568,6 +4568,31 @@ document.addEventListener('change',e=>{
   if(t.dataset.wslot!==undefined){const c=Widget.cfg();c.slots[+t.dataset.wslot]=t.value;Store.save();Widget.push();UI.sheet('widget')}
   else if(t.dataset.wbtn){Widget.cfg().btn[t.dataset.wbtn]=t.checked;Store.save();Widget.push();UI.sheet('widget')}
 });
+/* ========== Pencatatan langsung oleh server (Telegram, aplikasi tertutup) ========== */
+{const _s=Srv.snapshot;Srv.snapshot=async function(){
+  const s=await _s.call(this);
+  let d={};try{d=Daily.calc()}catch(e){}
+  s.led={wallets:Store.wallets.map(w=>({id:w.id,name:w.name,bal:Store.balance(w.id),cur:w.cur||'IDR'})),total:Store.total(),has:Store.sorted().slice(0,80).map(t=>t.id),limit:d.base?{left:d.remain,day:todayISO()}:null};
+  return s;
+}}
+Srv.txItem=function(it){
+  const t=it&&it.tx;if(!t||!t.id||Store.tx.some(x=>x.id===t.id))return false;
+  const tx={to:'',note:'',...t};
+  if(!Store.wallet(tx.wallet)){tx.wallet=(Store.wallets[0]||{}).id;if(!tx.wallet)return false}
+  if(tx.to&&!Store.wallet(tx.to))tx.to='';
+  Proc.seen.add(tx.id);Store.tx.push(tx);
+  try{Rules.apply(tx);Fee.onTx(tx)}catch(e){console.error(e)}
+  Store.save();UI.render();UI.toast('Dari Telegram: '+(tx.note||tx.cat)+' '+rp(tx.amount));
+  return true;
+};
+{const _i=Srv.item;Srv.item=async function(it){
+  if(it.kind==='tx'){
+    const c=Store.cfg,seen=c.srvSeen=c.srvSeen||[];if(seen.includes(it.id))return;seen.push(it.id);if(seen.length>200)seen.shift();
+    if(this.txItem(it))this.sched();else Store.save();
+    return;
+  }
+  return _i.call(this,it);
+}}
 /* ========== Mulai ========== */
 Store.load();applyCats();Theme.apply();UI.render();Recurring.run();Inbox.start();PWA.init();Rem.check();setInterval(()=>Rem.check(),36e5);Lock.init();Report.auto();setTimeout(()=>Insights.run(),1500);setInterval(()=>{Report.auto();Insights.run()},36e5);
 
