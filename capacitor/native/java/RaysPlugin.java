@@ -3,13 +3,18 @@ package __PKG__;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.provider.Settings;
+import android.util.Base64;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
 
 /** Jembatan antara aplikasi web dan fitur native: widget, pintasan, dan pembaca notifikasi. */
 @CapacitorPlugin(name = "RaysNative")
@@ -59,6 +64,11 @@ public class RaysPlugin extends Plugin {
             JSObject o = new JSObject();
             o.put("action", a);
             notifyListeners("launchAction", o, true);
+        }
+        JSObject s = readShared(intent);
+        if (s != null) {
+            intent.setAction(Intent.ACTION_MAIN);
+            notifyListeners("shared", s, true);
         }
     }
 
@@ -114,5 +124,65 @@ public class RaysPlugin extends Plugin {
             o.put("learned", new JSArray());
         }
         call.resolve(o);
+    }
+    /** Membaca teks dan gambar dari menu Bagikan Android (gambar maksimal 3 berkas, 8 MB per berkas). */
+    private JSObject readShared(Intent it) {
+        if (it == null) return null;
+        String action = it.getAction();
+        if (!Intent.ACTION_SEND.equals(action) && !Intent.ACTION_SEND_MULTIPLE.equals(action)) return null;
+        JSObject o = new JSObject();
+        String text = it.getStringExtra(Intent.EXTRA_TEXT);
+        String subject = it.getStringExtra(Intent.EXTRA_SUBJECT);
+        o.put("text", text == null ? "" : text);
+        o.put("subject", subject == null ? "" : subject);
+        ArrayList<Uri> uris = new ArrayList<Uri>();
+        if (Intent.ACTION_SEND.equals(action)) {
+            Uri u = (Uri) it.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (u != null) uris.add(u);
+        } else {
+            ArrayList<Uri> l = it.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            if (l != null) uris.addAll(l);
+        }
+        JSArray imgs = new JSArray();
+        for (Uri u : uris) {
+            if (imgs.length() >= 3) break;
+            try {
+                String mime = getContext().getContentResolver().getType(u);
+                if (mime == null || !mime.startsWith("image/")) continue;
+                InputStream in = getContext().getContentResolver().openInputStream(u);
+                if (in == null) continue;
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                int total = 0;
+                while ((n = in.read(buf)) > 0) {
+                    bo.write(buf, 0, n);
+                    total += n;
+                    if (total > 8000000) break;
+                }
+                in.close();
+                if (total > 8000000) continue;
+                JSObject f = new JSObject();
+                f.put("mime", mime);
+                f.put("data", Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP));
+                imgs.put(f);
+            } catch (Exception ignored) {
+                // berkas tidak terbaca: lewati
+            }
+        }
+        o.put("images", imgs);
+        return o;
+    }
+
+    @PluginMethod
+    public void getShared(PluginCall call) {
+        Intent it = getActivity() != null ? getActivity().getIntent() : null;
+        JSObject o = readShared(it);
+        if (o != null) {
+            it.setAction(Intent.ACTION_MAIN);
+            it.removeExtra(Intent.EXTRA_STREAM);
+            it.removeExtra(Intent.EXTRA_TEXT);
+        }
+        call.resolve(o != null ? o : new JSObject());
     }
 }

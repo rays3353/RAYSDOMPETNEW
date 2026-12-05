@@ -47,6 +47,19 @@ if (!mf.includes('.QuickWidget')) {
 if (!mf.includes('android.app.shortcuts')) {
   mf = mf.replace('</activity>', '    <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />\n        </activity>');
 }
+if (!mf.includes('android.intent.action.SEND')) {
+  mf = mf.replace('</activity>', `    <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>`);
+}
 for (const p of ['INTERNET', 'CAMERA', 'RECORD_AUDIO', 'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION']) {
   if (!mf.includes('android.permission.' + p)) mf = mf.replace('</manifest>', `    <uses-permission android:name="android.permission.${p}" />\n</manifest>`);
 }

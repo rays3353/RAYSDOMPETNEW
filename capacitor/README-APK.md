@@ -29,6 +29,8 @@ Skrip `native` menyalin kode Java dan sumber daya dari `capacitor/native/`, mend
 
 **Widget**: tahan layar utama, pilih Widget, cari raysdompet. Isinya bisa diatur di aplikasi: Pengaturan, Widget & Pintasan Android, **Atur isi widget** (tiga baris dari berbagai jenis data, warna, kepekatan, dan tombol Catat, Suara, Keranjang). Pengaturan berlaku untuk semua widget raysdompet di perangkat itu. Angkanya diperbarui saat aplikasi dipakai (bukan dari server), dan jam pembaruannya ditampilkan.
 
+**Bagikan ke raysdompet**: dari galeri, WhatsApp, atau SMS, pilih Bagikan lalu raysdompet. Foto struk bisa dibaca AI atau dijadikan bukti, dan teks berisi nominal bisa dicatat. `npm run native` menambahkan filter intent Bagikan ke AndroidManifest.
+
 **Pintasan ikon**: tahan ikon aplikasi untuk Catat transaksi, Catat dengan suara, dan Keranjang belanja.
 
 **Notifikasi menjadi saran transaksi**:

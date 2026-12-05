@@ -118,3 +118,46 @@ O. ANIMASI, TEMA BUATAN SENDIRI, MODE LOKASI, TEMPLATE NAMA FILE
 P. HALAMAN PENGATURAN BARU
   Pengaturan kini bergaya Material Expressive: judul besar, kartu profil, kartu pembaruan, ubin "Utama", dan daftar berkelompok.
   Semua menu lama tetap ada dan dikelompokkan otomatis. "Pembaruan" memeriksa versi terbaru di hosting. Versi: 2026.11.12-2.
+
+Q. RILIS DI GITHUB + VERCEL (https://raysdompet.vercel.app/)
+  - Struktur repo: berkas web di akar (index.html, sw.js, manifest.json, ikon, og-image.png, privacy.html,
+    robots.txt, sitemap.xml, vercel.json). Server ada di folder server/ (worker.js, drive-upload.gs), catatan di docs/.
+  - Vercel: Import repo -> Framework Preset: Other -> tanpa build command -> Deploy. vercel.json mengatur cache dan header.
+  - Saran pemeriksa situs sudah diperbaiki: ada meta description, Open Graph, dan Twitter card dengan gambar og-image.png.
+    Jika domain berbeda dari raysdompet.vercel.app, ganti URL di index.html, privacy.html, robots.txt, dan sitemap.xml.
+  - Tentang: Pengaturan -> Tentang berisi tautan TikTok, Instagram, YouTube, Discord, dan SociaBuzz.
+  - Backup JSON kini tidak memuat token Telegram dan kunci server/Drive/Gemini.
+  - Tambahkan berkas LICENSE (misalnya MIT) sebelum rilis publik. Versi aplikasi: 2026.11.13-1.
+
+R. VERSI 1.6.9
+  Perbaikan sinkron (Store.fix). Setelah memasang, buka Pengaturan -> Sinkron Perangkat dan coba "Sinkron sekarang".
+
+S. KERANJANG BELANJA (1.7.0)
+  Pengaturan -> Keranjang Belanja (atau kartu di Beranda). Ketik "susu 25rb" lalu Tambah, ketuk lingkaran untuk mencentang.
+  Centang = transaksi pengeluaran dicatat dan saldo terpotong. Hapus centang = dibatalkan dan saldo kembali.
+
+T. SUARA, WIDGET, DAN NOTIFIKASI (1.8.0)
+  - Suara web: ikon mikrofon di header (Chrome Android atau desktop; butuh izin mikrofon). Tanpa dukungan, pakai mikrofon keyboard.
+  - Suara Telegram: kirim voice note (di bawah 1 menit). Pasang server/worker.js terbaru. Butuh GEMINI_KEY.
+  - APK: jalankan "npm run native" lalu "npm run sync" di folder capacitor (lihat capacitor/README-APK.md).
+
+U. LAYAR LEBAR DAN ISI WIDGET (1.9.0)
+  - Layar lebar/miring otomatis aktif di lebar 900px ke atas, atau HP landscape. Tidak ada pengaturan khusus.
+  - Isi widget: Pengaturan -> Widget & Pintasan Android -> Atur isi widget. Setelah mengganti kode native, jalankan ulang
+    "npm run native" lalu "npm run sync" di folder capacitor, kemudian pasang ulang APK (tata letak widget berubah).
+
+V. TELEGRAM MENCATAT SENDIRI (1.10.0)
+  Cara kerja: aplikasi mengirim ringkasan dompet dan saldo ke Worker (snapshot). Saat aplikasi tertutup, teks transaksi sederhana
+  dicatat Worker di antrean KV (disimpan 60 hari) dan dibalas langsung. Saat aplikasi dibuka, transaksinya digabung otomatis.
+  Pemasangan: (1) tempel server/worker.js terbaru ke Worker lalu Deploy. (2) Pasang aplikasi 1.10.0 dan buka sekali, supaya
+  snapshot memuat data dompet. (3) Tutup aplikasi, kirim "makan bakso 25rb gopay" ke bot. Balasan memuat "Dicatat langsung oleh server".
+  Batasan: saldo di balasan berdasarkan snapshot terakhir. Jika Anda juga mencatat di perangkat lain yang belum tersinkron,
+  angkanya bisa berbeda sampai aplikasi dibuka. Setiap transaksi memakai sekitar 3 penulisan KV (batas gratis 1000 per hari).
+  Jika aplikasi tidak dibuka lebih dari 60 hari, transaksi yang menunggu hilang.
+
+W. VERSI 2.1.0
+  - Tagihan tahunan: Pengaturan -> Pengingat Tagihan -> pilih Periode "Tahunan", lalu bulan dan tanggal jatuh tempo.
+  - Deteksi Langganan, Pembagi Gaji, Kirim ke WhatsApp, dan Tur & Data Contoh ada di Pengaturan.
+  - Bagikan ke raysdompet: PWA yang terpasang menerima menu Bagikan (butuh sw.js dan manifest.json terbaru, lalu pasang ulang PWA).
+    Untuk APK jalankan "npm run native" dan "npm run sync" di folder capacitor, lalu pasang ulang APK.
+  - worker.js tidak berubah pada versi ini.

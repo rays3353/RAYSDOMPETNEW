@@ -1,6 +1,15 @@
 # Changelog
 
-## 2.0.0
+## 2.1.0
+- **Tagihan bulanan dan tahunan**: pengingat tagihan kini bisa tahunan (pajak, asuransi, domain) dengan bulan dan tanggal jatuh tempo, termasuk pembayaran di muka dan pergantian tahun. Perintah teks: `tagihan pajak motor 500rb tahunan tgl 15 mar`.
+- **Deteksi langganan**: mencari pembayaran berulang (mingguan, bulanan, 3 bulanan, tahunan) dari riwayat, menghitung total per bulan dan tahun, menandai yang sudah berhenti, dan membuat pengingat tagihan dengan satu ketukan.
+- **Pembagi gaji otomatis**: pola alokasi (siap pakai 50/30/20) ke dompet atau target tabungan, mode tanya dulu atau otomatis, dengan alasan bila ada alokasi yang dilewati.
+- **Kirim ke WhatsApp**: pesan tagih piutang, kabar hutang, rincian patungan, dan bagikan tagihan, dalam gaya santai, sopan, atau tegas, dengan info pembayaran dan nomor dari Buku Orang.
+- **Bagikan ke raysdompet**: menerima foto dan teks dari menu Bagikan (APK dan PWA terpasang): baca struk dengan AI, jadikan bukti, atau catat dari teks.
+- **Tur pertama kali dan data contoh**: tur singkat saat pertama dipakai, data contoh yang bisa dihapus tanpa menyentuh data asli.
+- Memerlukan `npm run native` ulang untuk fitur Bagikan di APK.
+
+## 1.10.0
 - **Telegram mencatat sendiri tanpa membuka aplikasi.** Saat aplikasi tertutup, Worker membaca teks seperti "makan bakso 25rb gopay", mencatatnya, lalu membalas lengkap dengan saldo dompet, total saldo, sisa batas harian, dan tombol Kategori, Dompet, Hapus, Catat lagi, Tanggungan. Transaksinya digabung ke aplikasi saat aplikasi dibuka berikutnya. Voice note ikut tercatat dengan cara yang sama.
 - Aturan baca teks di Worker disalin dari aplikasi dan diuji identik pada 34 kalimat. Saldo hitungan Worker diuji sama persis dengan saldo aplikasi setelah penggabungan.
 - Tombol pada transaksi yang belum masuk aplikasi bekerja langsung di server: ubah kategori, ganti dompet, hapus (dibatalkan dan saldo dikembalikan), catat lagi, tanggungan.
